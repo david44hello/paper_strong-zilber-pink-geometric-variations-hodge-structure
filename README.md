@@ -1,0 +1,21 @@
+# The Strong Zilber-Pink Conjecture Proven for Geometric Variations of Hodge Structure
+
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** `v1` (First version: December 20, 2026 UTC; Lean formalization forthcoming; polished version of paper forthcoming)  
+**Preprint:** [Zenodo (`v1`): 10.5281/zenodo.25438045](https://doi.org/10.5281/zenodo.25438045) · [Latest version (Zenodo): 10.5281/zenodo.25438044](https://doi.org/10.5281/zenodo.25438044)  
+**GitHub release tag:** `v1`
+
+[Read the v1 paper](paper/strong_zilber_pink_geometric_variations_hodge_structure_v1.pdf) · [v1 LaTeX source](paper/strong_zilber_pink_geometric_variations_hodge_structure_v1.tex)
+
+## Summary
+
+We prove the strong Zilber-Pink conjecture of Baldi, Klingler and Ullmo for the cohomology of smooth projective families over smooth complex quasi-projective bases. The atypical Hodge locus is a finite union of atypical special subvarieties, including the cases of zero period dimension and singular period image. For variations of level at least three the entire strict Hodge locus is algebraic. In a fixed geometric variation we bound the sum of the degrees of subvarieties optimal for the Hodge defect in terms of the degree of the input, independently of its field of definition. We use finite-precision comparison for geometric periods and absolute Hodge tensors. A uniform incidence argument on powers of the base and a comparison of two defects carry the bound to arbitrary complex families, with no generic finiteness hypothesis on the period map.
+
+## Files
+
+- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v1.pdf` — Version v1 preprint (12 pages, US Letter)
+- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v1.tex` — Standalone LaTeX source (`amsart`) for version v1
+
+## Rights
+
+All rights reserved.
