@@ -1,7 +1,7 @@
 \documentclass[11pt,reqno]{amsart}
 
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,enumitem}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
 
@@ -49,10 +49,14 @@ independently of its field of definition. We use finite-precision
 comparison for geometric periods and absolute Hodge tensors. A
 uniform incidence argument on powers of the base and a comparison
 of two defects carry the bound to arbitrary complex families, with
-no generic finiteness hypothesis on the period map.\footnotemark[2]\textsuperscript{,}\footnotemark[3]
+no generic finiteness hypothesis on the period map. To the extent permitted by Mathlib, these results are verified in Lean.\footnotemark[2]\textsuperscript{,}\footnotemark[3]
 \end{abstract}
-\footnotetext[1]{Public chronology (all times UTC): 2026-12-20, 04:22 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25438045}{doi:10.5281/zenodo.25438045} (latest version at \href{https://doi.org/10.5281/zenodo.25438044}{doi:10.5281/zenodo.25438044}); GitHub (tag \texttt{v1}):\newline{\urlstyle{same}\url{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v1}}}
-\footnotetext[2]{Lean formalization forthcoming.}
+\footnotetext[1]{Public chronology (all times UTC; \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.4em,topsep=2pt,itemsep=1pt,parsep=0pt]
+\item 2026-12-20, 04:22 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25438045}{doi:10.5281/zenodo.25438045} (latest version at \href{https://doi.org/10.5281/zenodo.25438044}{doi:10.5281/zenodo.25438044}); GitHub (tag \texttt{v1}): \url{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v1}
+\item 2026-12-20, 11:48 UTC --- v2 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25448980}{doi:10.5281/zenodo.25448980} (adds Lean 4 formalization; mathematics unchanged since v1); GitHub (tag \texttt{v2} \& Lean): \url{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v2}
+\end{itemize}}
+\footnotetext[2]{To the extent permitted by Mathlib, these results are verified in Lean 4 (zero custom axioms; checked with lake comparator using nanoda 0.4.32; Lean source: \url{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v2/lean}). Details: Twelve conditional deductions cover Theorem~1.1 (three parts) and all nine numbered results in Sections~2--4 from explicit algebraic-geometry, complex-analytic, and Hodge-theoretic interface hypotheses (transport of Hodge tensors, Chow and level descent, ultrapower sampling, residue lifting, projection increments, period-map and fiber comparisons, analytic dimension, and horizontal ODE uniqueness), together with thirteen unconditional supporting theorems.}
 \footnotetext[3]{Polished version of paper forthcoming.}
 
 \section{Introduction}

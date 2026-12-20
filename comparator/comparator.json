@@ -1,0 +1,38 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "GeometricHodgeZP",
+  "definition_names": [],
+  "theorem_names": [
+    "GeometricHodgeZP.main_atypical_finite_union",
+    "GeometricHodgeZP.main_high_level_algebraic",
+    "GeometricHodgeZP.main_defect_inclusion_and_degree_bound",
+    "GeometricHodgeZP.arithmetic_optima_finite_and_descent",
+    "GeometricHodgeZP.common_section_fiber_bound",
+    "GeometricHodgeZP.uniform_e_optima_degree_bound",
+    "GeometricHodgeZP.delta_optimal_is_e_optimal",
+    "GeometricHodgeZP.special_codimension_le_orbit_drop",
+    "GeometricHodgeZP.maximal_special_in_closed_finite_and_optimal",
+    "GeometricHodgeZP.atypical_hodge_locus_finite_union",
+    "GeometricHodgeZP.special_codimension_le_horizontal_drop",
+    "GeometricHodgeZP.high_level_strict_hodge_locus_algebraic",
+    "GeometricHodgeZP.e_optima_countable_of_finite_lifts",
+    "GeometricHodgeZP.countable_orbit_forces_algebraic",
+    "GeometricHodgeZP.stacked_kernel_projection_rank_ge",
+    "GeometricHodgeZP.rank_comparison_forces_e_le",
+    "GeometricHodgeZP.incidence_telescoping_contradiction",
+    "GeometricHodgeZP.open_restriction_e_optimal_and_sigma_le",
+    "GeometricHodgeZP.subquotient_e_optimal_subset",
+    "GeometricHodgeZP.p1_times_p1_swap_monodromy",
+    "GeometricHodgeZP.bku_numerical_atypical_iff_delta_lt",
+    "GeometricHodgeZP.hodge_grading_drop_forces_high_eq",
+    "GeometricHodgeZP.graded_simple_lie_generated_by_high_degrees",
+    "GeometricHodgeZP.descending_ideal_chain_captures_simple_factor",
+    "GeometricHodgeZP.interfaces_nonvacuous"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

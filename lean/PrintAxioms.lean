@@ -1,0 +1,21 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+import GeometricHodgeZP
+
+#check @GeometricHodgeZP.main_atypical_finite_union
+#print axioms GeometricHodgeZP.main_atypical_finite_union
+#check @GeometricHodgeZP.main_high_level_algebraic
+#print axioms GeometricHodgeZP.main_high_level_algebraic
+#check @GeometricHodgeZP.main_defect_inclusion_and_degree_bound
+#print axioms GeometricHodgeZP.main_defect_inclusion_and_degree_bound
+#check @GeometricHodgeZP.atypical_hodge_locus_finite_union
+#print axioms GeometricHodgeZP.atypical_hodge_locus_finite_union
+#check @GeometricHodgeZP.special_codimension_le_horizontal_drop
+#print axioms GeometricHodgeZP.special_codimension_le_horizontal_drop
+#check @GeometricHodgeZP.high_level_strict_hodge_locus_algebraic
+#print axioms GeometricHodgeZP.high_level_strict_hodge_locus_algebraic
+#check @GeometricHodgeZP.graded_simple_lie_generated_by_high_degrees
+#print axioms GeometricHodgeZP.graded_simple_lie_generated_by_high_degrees
+#check @GeometricHodgeZP.descending_ideal_chain_captures_simple_factor
+#print axioms GeometricHodgeZP.descending_ideal_chain_captures_simple_factor
