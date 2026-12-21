@@ -7,6 +7,8 @@ public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.Linarith
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 @[expose] public section
 
@@ -42,7 +44,7 @@ variable {L_R : Type*} [LieRing L_R] [LieAlgebra ℝ L_R]
 private lemma complexConj_tmul (z : ℂ) (x : L_R) :
     complexConj (z ⊗ₜ[ℝ] x) = (starRingEnd ℂ z) ⊗ₜ[ℝ] x := rfl
 
-private lemma complexConj_involutive (w : ℂ ⊗[ℝ] L_R) :
+lemma complexConj_involutive (w : ℂ ⊗[ℝ] L_R) :
     complexConj (complexConj w) = w := by
   induction w using TensorProduct.inductionOn with
   | tmul z x =>
@@ -600,6 +602,181 @@ theorem graded_simple_lie_generated_by_high_degrees_proof
     exact hy'.1
   rw [eq_top_iff, ← D.gen_deg_one, LieSubalgebra.lieSpan_le]
   exact Set.union_subset hgr1_K hgrm1_K
+
+/-- Every element of `D.highDegSubalgebra` decomposes as a finite sum of homogeneous pieces
+in `D.Kpiece i = D.highDegSubalgebra ⊓ D.piece i`. -/
+private lemma highDegSubalgebra_graded_decomp (D : RealGradedHodgeLieData L_R)
+    {y : ℂ ⊗[ℝ] L_R} (hy : y ∈ D.highDegSubalgebra) :
+    ∃ (s : Finset ℤ) (c : ℤ → ℂ ⊗[ℝ] L_R), (∀ i, c i ∈ D.Kpiece i) ∧ y = s.sum c := by
+  classical
+  let S : LieSubalgebra ℂ (ℂ ⊗[ℝ] L_R) :=
+    { carrier := { z | ∃ (s : Finset ℤ) (c : ℤ → ℂ ⊗[ℝ] L_R),
+        (∀ i, c i ∈ D.Kpiece i) ∧ z = s.sum c }
+      zero_mem' := ⟨∅, fun _ => 0, fun _ => (D.Kpiece _).zero_mem, by simp⟩
+      add_mem' := fun {a b} ha hb => by
+        rcases ha with ⟨s₁, c₁, hc₁, rfl⟩
+        rcases hb with ⟨s₂, c₂, hc₂, rfl⟩
+        refine ⟨s₁ ∪ s₂, fun i => (if i ∈ s₁ then c₁ i else 0) + (if i ∈ s₂ then c₂ i else 0),
+          fun i => (D.Kpiece i).add_mem (by split_ifs <;> [exact hc₁ i; exact (D.Kpiece i).zero_mem])
+            (by split_ifs <;> [exact hc₂ i; exact (D.Kpiece i).zero_mem]), ?_⟩
+        rw [Finset.sum_add_distrib]
+        congr 1
+        · rw [← Finset.sum_filter]
+          have hf : (s₁ ∪ s₂).filter (fun i => i ∈ s₁) = s₁ := by
+            ext i; simp
+          rw [hf]
+        · rw [← Finset.sum_filter]
+          have hf : (s₁ ∪ s₂).filter (fun i => i ∈ s₂) = s₂ := by
+            ext i; simp
+          rw [hf]
+      smul_mem' := fun α {a} ha => by
+        rcases ha with ⟨s, c, hc, rfl⟩
+        refine ⟨s, fun i => α • c i, fun i => (D.Kpiece i).smul_mem α (hc i), ?_⟩
+        rw [Finset.smul_sum]
+      lie_mem' := fun {a b} ha hb => by
+        rcases ha with ⟨s₁, c₁, hc₁, rfl⟩
+        rcases hb with ⟨s₂, c₂, hc₂, rfl⟩
+        let P : Finset (ℤ × ℤ) := s₁ ×ˢ s₂
+        let s : Finset ℤ := P.image (fun p => p.1 + p.2)
+        let c : ℤ → ℂ ⊗[ℝ] L_R := fun k =>
+          ∑ p ∈ P.filter (fun p => p.1 + p.2 = k), ⁅c₁ p.1, c₂ p.2⁆
+        refine ⟨s, c, fun k => ?_, ?_⟩
+        · refine (D.Kpiece k).sum_mem fun p hp => ?_
+          have hk : p.1 + p.2 = k := (Finset.mem_filter.mp hp).2
+          refine ⟨D.highDegSubalgebra.lie_mem (hc₁ p.1).1 (hc₂ p.2).1, ?_⟩
+          rw [← hk]
+          exact D.bracket_mem (hc₁ p.1).2 (hc₂ p.2).2
+        · have hlie_sum : ⁅∑ i ∈ s₁, c₁ i, ∑ j ∈ s₂, c₂ j⁆ =
+              ∑ p ∈ P, ⁅c₁ p.1, c₂ p.2⁆ := by
+            rw [Finset.sum_product]
+            have hleft : ∀ x : ℂ ⊗[ℝ] L_R, ⁅x, ∑ j ∈ s₂, c₂ j⁆ = ∑ j ∈ s₂, ⁅x, c₂ j⁆ := by
+              intro x
+              induction s₂ using Finset.induction_on with
+              | empty => simp [lie_zeroC]
+              | insert a t ha ih => rw [Finset.sum_insert ha, lie_addC, ih, Finset.sum_insert ha]
+            have hright : ∀ (t : Finset ℤ) (y : ℂ ⊗[ℝ] L_R),
+                ⁅∑ i ∈ t, c₁ i, y⁆ = ∑ i ∈ t, ⁅c₁ i, y⁆ := by
+              intro t y
+              induction t using Finset.induction_on with
+              | empty => simp
+              | insert a t' ha ih => rw [Finset.sum_insert ha, add_lie, ih, Finset.sum_insert ha]
+            rw [hright s₁]
+            refine Finset.sum_congr rfl fun i _ => hleft (c₁ i)
+          rw [hlie_sum]
+          exact (Finset.sum_fiberwise_of_maps_to
+            (fun p hp => Finset.mem_image_of_mem (fun q : ℤ × ℤ => q.1 + q.2) hp) _).symm }
+  have hle : D.highDegSubalgebra ≤ S := by
+    rw [RealGradedHodgeLieData.highDegSubalgebra, LieSubalgebra.lieSpan_le]
+    intro g hg
+    rcases hg with ⟨i₀, hi2, hgi⟩
+    refine ⟨{i₀}, fun i => if i = i₀ then g else 0, fun i => ?_, by simp⟩
+    dsimp only
+    split_ifs with h
+    · subst h
+      exact ⟨LieSubalgebra.subset_lieSpan ⟨i, hi2, hgi⟩, hgi⟩
+    · exact (D.Kpiece i).zero_mem
+  exact hle hy
+
+/-- **Section 4.5 (polarized Hodge-Hermitian splitting in Corollary 4.6)**:
+In a finite-dimensional real Lie algebra with `RealGradedHodgeLieData`, definiteness of
+`(x, y) ↦ B(x, conj y)` on `L^1` implies `L^1 ≤ K^1 ⊔ (K^⊥)^1` and
+`L^{-1} ≤ K^{-1} ⊔ (K^⊥)^{-1}`. -/
+theorem hodge_piece_split_of_definite_proof
+    [Module.Finite ℝ L_R]
+    (D : RealGradedHodgeLieData L_R)
+    (hdef : ∀ x ∈ D.piece 1, x ≠ 0 → D.B x (complexConj x) ≠ 0) :
+    D.piece 1 ≤ D.Kpiece 1 ⊔ D.Lpiece 1 ∧
+    D.piece (-1) ≤ D.Kpiece (-1) ⊔ D.Lpiece (-1) := by
+  -- Step 1: `Kpiece 1 ⊓ Lpiece 1 = ⊥` from definiteness `hdef`.
+  have hinf : D.Kpiece 1 ⊓ D.Lpiece 1 = ⊥ := by
+    rw [eq_bot_iff]
+    intro x hx
+    have hxK : x ∈ D.highDegSubalgebra := hx.1.1
+    have hx1 : x ∈ D.piece 1 := hx.1.2
+    have hxO : x ∈ D.highDegOrtho := hx.2.1
+    have hcxK : complexConj x ∈ D.highDegSubalgebra := conj_mem_highDeg D hxK
+    have hB0 : D.B x (complexConj x) = 0 := by
+      rw [D.B_symm.eq]
+      exact hxO (complexConj x) hcxK
+    by_contra hne
+    exact hdef x hx1 hne hB0
+  -- Step 2: `finrank ℂ (Kpiece (-1)) = finrank ℂ (Kpiece 1)` via `ℝ`-linear conjugation equivalence.
+  have hconj_finrank : Module.finrank ℂ (D.Kpiece (-1)) = Module.finrank ℂ (D.Kpiece 1) := by
+    let eR : D.Kpiece 1 ≃ₗ[ℝ] D.Kpiece (-1) :=
+      { toFun := fun x => ⟨complexConj x.1, ⟨conj_mem_highDeg D x.2.1, D.conj_piece x.2.2⟩⟩
+        invFun := fun y => ⟨complexConj y.1, ⟨conj_mem_highDeg D y.2.1, by
+          have h := D.conj_piece y.2.2
+          simpa using h⟩⟩
+        left_inv := fun x => Subtype.ext (complexConj_involutive x.1)
+        right_inv := fun y => Subtype.ext (complexConj_involutive y.1)
+        map_add' := fun x y => Subtype.ext (map_add complexConj x.1 y.1)
+        map_smul' := fun r x => Subtype.ext (map_smul complexConj r x.1) }
+    have hR : Module.finrank ℝ (D.Kpiece 1) = Module.finrank ℝ (D.Kpiece (-1)) := eR.finrank_eq
+    have h1 := Module.finrank_mul_finrank ℝ ℂ (D.Kpiece 1)
+    have h2 := Module.finrank_mul_finrank ℝ ℂ (D.Kpiece (-1))
+    rw [Complex.finrank_real_complex] at h1 h2
+    omega
+  -- Step 3: Pairing `Φ : D.piece 1 →ₗ[ℂ] Module.Dual ℂ (D.Kpiece (-1))` has kernel `≃ Lpiece 1`.
+  let Φ : D.piece 1 →ₗ[ℂ] Module.Dual ℂ (D.Kpiece (-1)) :=
+    { toFun := fun x =>
+        { toFun := fun y => D.B y.1 x.1
+          map_add' := fun y₁ y₂ => by simp
+          map_smul' := fun c y => by simp }
+      map_add' := fun x₁ x₂ => by ext y; simp
+      map_smul' := fun c x => by ext y; simp }
+  have hker_equiv : LinearMap.ker Φ ≃ₗ[ℂ] D.Lpiece 1 :=
+    { toFun := fun x => ⟨x.1.1, ⟨fun y hy => by
+        rcases highDegSubalgebra_graded_decomp D hy with ⟨s, c, hc, rfl⟩
+        rw [map_sum, LinearMap.sum_apply]
+        refine Finset.sum_eq_zero fun i _ => ?_
+        by_cases hi : i = -1
+        · subst hi
+          have h0 : Φ x.1 ⟨c (-1), hc (-1)⟩ = 0 := by
+            have hx0 : Φ x.1 = 0 := x.2
+            rw [hx0]
+            rfl
+          exact h0
+        · exact D.B_grade_ortho (hc i).2 x.1.2 (by omega),
+        x.1.2⟩⟩
+      invFun := fun z => ⟨⟨z.1, z.2.2⟩, by
+        ext y
+        exact z.2.1 y.1 y.2.1⟩
+      left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
+      right_inv := fun ⟨_, _⟩ => rfl
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have hker_rk : Module.finrank ℂ (LinearMap.ker Φ) = Module.finrank ℂ (D.Lpiece 1) :=
+    hker_equiv.finrank_eq
+  have hrange_le : Module.finrank ℂ (LinearMap.range Φ) ≤ Module.finrank ℂ (D.Kpiece (-1)) := by
+    calc
+      Module.finrank ℂ (LinearMap.range Φ)
+          ≤ Module.finrank ℂ (Module.Dual ℂ (D.Kpiece (-1))) := Submodule.finrank_le _
+      _ = Module.finrank ℂ (D.Kpiece (-1)) := Subspace.dual_finrank_eq
+  have hrn := LinearMap.finrank_range_add_finrank_ker Φ
+  -- Step 4: `Kpiece 1 ⊔ Lpiece 1 = D.piece 1` by finrank comparison.
+  have hsup_le : D.Kpiece 1 ⊔ D.Lpiece 1 ≤ D.piece 1 :=
+    sup_le inf_le_right inf_le_right
+  have hsup_rk := Submodule.finrank_sup_add_finrank_inf_eq (D.Kpiece 1) (D.Lpiece 1)
+  rw [hinf, finrank_bot, add_zero] at hsup_rk
+  have hpos_eq : D.Kpiece 1 ⊔ D.Lpiece 1 = D.piece 1 :=
+    Submodule.eq_of_le_of_finrank_le hsup_le (by omega)
+  have hpos : D.piece 1 ≤ D.Kpiece 1 ⊔ D.Lpiece 1 := hpos_eq.ge
+  -- Step 5: Deduce `D.piece (-1) ≤ D.Kpiece (-1) ⊔ D.Lpiece (-1)` by complex conjugation.
+  have hneg : D.piece (-1) ≤ D.Kpiece (-1) ⊔ D.Lpiece (-1) := by
+    intro y hy
+    have hcy : complexConj y ∈ D.piece 1 := by
+      have h := D.conj_piece hy
+      simpa using h
+    rcases Submodule.mem_sup.mp (hpos hcy) with ⟨k, hk, l, hl, hkl⟩
+    have hy_eq : y = complexConj k + complexConj l := by
+      have h1 := congrArg complexConj hkl
+      rw [complexConj_involutive, map_add] at h1
+      exact h1.symm
+    rw [hy_eq]
+    exact Submodule.add_mem_sup
+      ⟨conj_mem_highDeg D hk.1, D.conj_piece hk.2⟩
+      ⟨conj_mem_highDegOrtho D hl.1, D.conj_piece hl.2⟩
+  exact ⟨hpos, hneg⟩
 
 end RealGradedSimpleLie
 

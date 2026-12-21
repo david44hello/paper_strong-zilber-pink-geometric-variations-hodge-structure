@@ -1,30 +1,36 @@
 # The Strong Zilber-Pink Conjecture Proven for Geometric Variations of Hodge Structure
 
-**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v2` (First version: December 20, 2026 UTC; mathematics unchanged since `v1`; Lean 4 formalization added)  
-**Preprint:** [Zenodo (`v2`): 10.5281/zenodo.25448980](https://doi.org/10.5281/zenodo.25448980) · [Zenodo (`v1`): 10.5281/zenodo.25438045](https://doi.org/10.5281/zenodo.25438045) · [Latest version (Zenodo): 10.5281/zenodo.25438044](https://doi.org/10.5281/zenodo.25438044)  
-**GitHub release tags:** [`v2`](https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v2) · [`v1`](https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v1) · **Lean 4 formalization:** [lean/](lean/) ([guide](lean/WHAT_TO_READ.md)) · **Cryptographic timestamp proofs:** [timestamps/](https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/main/timestamps)
+**Author:** Dave Goel ([ORCID: 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Release:** `v3` (December 21, 2026 — Zenodo draft reserved 2026-12-21, 06:08 UTC; expanded Lean 4 formalization, mathematics unchanged since `v1`; first version December 20, 2026)  
+**Preprint:** [Zenodo (`v3`): 10.5281/zenodo.25473763](https://doi.org/10.5281/zenodo.25473763) · [Latest version (Zenodo): 10.5281/zenodo.25438044](https://doi.org/10.5281/zenodo.25438044)  
+**GitHub release tag:** [`v3`](https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v3) · **Cryptographic timestamp proofs:** [`timestamps/` on `main`](https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/main/timestamps)
 
-[Read the v2 paper](paper/strong_zilber_pink_geometric_variations_hodge_structure_v2.pdf) · [v2 LaTeX source](paper/strong_zilber_pink_geometric_variations_hodge_structure_v2.tex)
+[Read the `v3` paper](paper/strong_zilber_pink_geometric_variations_hodge_structure_v3.pdf) · [`v3` LaTeX source](paper/strong_zilber_pink_geometric_variations_hodge_structure_v3.tex)
 
-## Summary
+## Abstract
 
-We prove the strong Zilber-Pink conjecture of Baldi, Klingler and Ullmo for the cohomology of smooth projective families over smooth complex quasi-projective bases. The atypical Hodge locus is a finite union of atypical special subvarieties, including the cases of zero period dimension and singular period image. For variations of level at least three the entire strict Hodge locus is algebraic. In a fixed geometric variation we bound the sum of the degrees of subvarieties optimal for the Hodge defect in terms of the degree of the input, independently of its field of definition. We use finite-precision comparison for geometric periods and absolute Hodge tensors. A uniform incidence argument on powers of the base and a comparison of two defects carry the bound to arbitrary complex families, with no generic finiteness hypothesis on the period map. To the extent permitted by Mathlib, these results are verified in Lean.
+We prove the strong Zilber-Pink conjecture of Baldi, Klingler and Ullmo for the cohomology of smooth projective families over smooth complex quasi-projective bases. The atypical Hodge locus is a finite union of atypical special subvarieties, including the cases of zero period dimension and singular period image. For variations of level at least three the entire strict Hodge locus is algebraic. In a fixed geometric variation we bound the sum of the degrees of subvarieties optimal for the Hodge defect in terms of the degree of the input, independently of its field of definition. We use finite-precision comparison for geometric periods and absolute Hodge tensors. A uniform incidence argument on powers of the base and a comparison of two defects carry the bound to arbitrary complex families, with no generic finiteness hypothesis on the period map. These results are verified in Lean.
+
+## Lean 4 Verification Scope
+
+These results are verified in Lean 4 given the stated hypotheses, checked with `lake comparator` using `nanoda 0.4.32` ([`lean/`](https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v3/lean), `32` compared statements):
+- **20 of 32** checked statements are proved unconditionally (17 supporting results in their stated abstract settings and three separate checks of the numerical criterion, the monodromy swap and model consistency).
+- **12 of 32** checked statements (Theorem 1.1 in three parts, Propositions 2.1, 3.2 and 4.3, Lemmas 3.1, 4.1, 4.2 and 4.5, Theorem 4.4 and Corollary 4.6) are proved from explicit geometric, Hodge-theoretic and analytic hypotheses passed as theorem inputs rather than custom Lean axioms. These inputs include transport of Hodge tensors, finite-precision comparison, sampling and rank estimates, strictness of projections, fiber and germ properties, and monodromy orbit containment.
+
+See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem cross-references.
 
 ## Contents
 
-- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v2.pdf` — Version v2 preprint (12 pages, US Letter)
-- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v2.tex` — Standalone LaTeX source (`amsart`) for version v2
-- `lean/` — Lean 4.35.0 formalization, claim map, audit scripts, and [verification guide](lean/WHAT_TO_READ.md)
-- `comparator/` — Independent `lake comparator` challenge file and configuration
-- `timestamps/` — Cryptographic timestamp proofs (RFC 3161 and OpenTimestamps)
-- `LICENSE` — Apache License 2.0 (applies to `lean/` and `comparator/`)
-- `NOTICE` — Rights notice
+- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v3.pdf` — Preprint PDF (`v3`, 12 pages; MD5 `9b66627cb5f730f6b1aacf302adae479`)
+- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v3.tex` — Complete standalone LaTeX source (`v3`; MD5 `6761fd9e3b10868cea7a91b698fff575`)
+- `lean/` — Lean 4 formalization (`32` compared statements: `20` unconditional + `12` from explicit theorem inputs)
+- `comparator/` — Sandboxed `lake comparator` challenge (`Challenge.lean`), configuration (`comparator.json`), and guide (`nanoda 0.4.32`)
+- `SHA256SUMS` — SHA-256 checksums for the `v3` release files (excluding `timestamps/`)
 
-## Rights
+## License
 
-- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v2.pdf` and `paper/strong_zilber_pink_geometric_variations_hodge_structure_v2.tex`: All rights reserved.
-- `lean/` and `comparator/`: Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](LICENSE).
+- Manuscript (`paper/`): Copyright (C) Dave Goel 2026–present. All rights reserved.
+- Lean 4 formalization companion, comparator configuration, and repository documentation (`lean/`, `comparator/`, and root documentation): Copyright (C) Dave Goel 2026–present. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE).
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs

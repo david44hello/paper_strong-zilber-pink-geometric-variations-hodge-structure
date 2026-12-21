@@ -3,6 +3,7 @@ module
 
 public import GeometricHodgeZP.Defs.GeometricInterfaces
 import GeometricHodgeZP.Proofs.ArithmeticDescent
+import GeometricHodgeZP.Proofs.HodgeProjection
 import GeometricHodgeZP.Proofs.IncidenceCore
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
@@ -82,7 +83,14 @@ theorem uniform_e_optima_degree_bound_proof {S_V : SubvarSpace}
   choose C hC using hArithFin
   refine ⟨C, fun X => ?_⟩
   let D := S_V.deg X
-  -- Step 1: Subquotient dominance `Σ_V(X) ≤ Σ_H(toH X)`
+  -- Step 1: Subquotient dominance `Σ_V(X) ≤ Σ_H(toH X)`, with `d_H - d_V` monotonicity
+  -- PROVED via `graph_hodge_subquotient_drop_mono_proof`.
+  have hDropMono : ∀ {Z W : S_V.Subvar}, S_V.le Z W →
+      (U.S_H.d (U.toH Z) : ℤ) - (S_V.d Z : ℤ) ≤
+        (U.S_H.d (U.toH W) : ℤ) - (S_V.d W : ℤ) := by
+    intro Z W hZW
+    obtain ⟨hGraph⟩ := U.subquotient_hodge_graph hZW
+    exact (graph_hodge_subquotient_drop_mono_proof hGraph).2.2.2.2
   have hVH : S_V.sigmaE X ≤ U.S_H.sigmaE (U.toH X) := by
     unfold SubvarSpace.sigmaE SubvarSpace.sigmaEIn
     refine iSup₂_le fun F hF => ?_
@@ -95,14 +103,13 @@ theorem uniform_e_optima_degree_bound_proof {S_V : SubvarSpace}
       intro W hW
       rcases Finset.mem_image.mp hW with ⟨Z, hZ, rfl⟩
       exact subquotient_e_optimal_subset_proof S_V U.S_H U.toH U.fromH U.toH_fromH
-        U.toH_le U.toH_relClosed U.toH_dim U.subquotient_drop_mono X Z (hF Z hZ)
+        U.toH_le U.toH_relClosed U.toH_dim hDropMono X Z (hF Z hZ)
     have hsum : F.sum S_V.deg = F'.sum U.S_H.deg := by
       rw [Finset.sum_image (fun a _ b _ hab => hinj hab)]
       refine Finset.sum_congr rfl fun Z _ => (U.toH_deg Z).symm
     rw [hsum]
     exact le_iSup₂_of_le F' hF'opt le_rfl
   -- Step 2: Spreading `Σ_H(toH X) ≤ Σ_arith(spread (toH X))`
-  -- Note: forward `spread_le` suffices via `relClosedIn_of_le`, `spread_unlift`, and `spread_inj`.
   have hSpread : U.S_H.sigmaE (U.toH X) ≤ U.S_arith.sigmaE (U.spread (U.toH X)) := by
     unfold SubvarSpace.sigmaE SubvarSpace.sigmaEIn
     refine iSup₂_le fun F hF => ?_

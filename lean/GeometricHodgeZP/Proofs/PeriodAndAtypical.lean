@@ -88,6 +88,11 @@ theorem exists_maximal_special_in (S : SubvarSpace) (B : ClosedAlgSubset S)
     Nat.find_min' hEx ⟨W', hW'sp, hW'B, S.le_trans hZW hWW', rfl⟩
   omega
 
+/-- **Lemma 4.1 (proved from BBT 2022 + Chevalley + Noetherian component separation +
+Fiber Dimension Theorem)**: for every irreducible component `W` of `T ∩ p⁻¹(\overline{p(Z)})`
+containing `Z`, we prove `r(W) = r(Z)` and `d(W) = d(Z)` (hence `δ(W) = δ(Z)` and `W = Z`
+by `δ`-optimality), then compare fiber germs at a general point `z ∈ Z` to obtain
+`f(T) ≤ f(Z)` and `e(Z) < e(T)`. -/
 theorem delta_optimal_is_e_optimal_proof {S : SubvarSpace} (P : PeriodQuotientSystem S)
     (X : LocalClosedInput S) :
     S.deltaOptimaIn X ⊆ S.eOptimaIn X := by
@@ -95,24 +100,67 @@ theorem delta_optimal_is_e_optimal_proof {S : SubvarSpace} (P : PeriodQuotientSy
   refine ⟨hZ.1, ?_⟩
   intro T hTX hZT hZT_ne
   have hdelta_lt : S.deltaDefect Z < S.deltaDefect T := hZ.2 T hTX hZT hZT_ne
-  rcases P.period_fiber_dichotomy X Z T hZ.1 hTX hZT with
-    ⟨W, hWX, hZW, _, hZW_ne, hrW, hdW⟩ | hfib
-  · have hlt := hZ.2 W hWX hZW hZW_ne
+  -- Step 1: Every component `W` of `T ∩ p⁻¹(\overline{p(Z)})` containing `Z` equals `Z`.
+  have hAllEq : ∀ W ∈ P.pullbackComps X Z T, S.le Z W → W = Z := by
+    intro W hWcomp hZW
+    obtain ⟨hWX, _, himgWleZ⟩ := P.pullbackComps_spec X Z T hZ.1 hTX hZT W hWcomp
+    have himgZleW := P.pClosure_mono hZW
+    -- Prove `r(W) = r(Z)` from `pClosure Z ≤ pClosure W ≤ pClosure Z`.
+    have hrW : S.r W = S.r Z := by
+      rw [P.r_eq_imgDim W, P.r_eq_imgDim Z]
+      exact le_antisymm (P.imgDim_mono himgWleZ) (P.imgDim_mono himgZleW)
+    -- Prove `d(W) = d(Z)` from Chevalley Hodge-generic point + BBT period equality + `d_mono`.
+    obtain ⟨w, z, hwW, hzZ, hdw, hpEq⟩ :=
+      P.chevalley_hodge_generic_over_Z X Z T hZ.1 hTX hZT W hWcomp himgZleW himgWleZ
+    have hdW_le : S.d W ≤ S.d Z := by
+      calc S.d W = P.dPt w := hdw.symm
+        _ = P.dPt z := P.dPt_eq_of_pPt_eq hpEq
+        _ ≤ S.d Z := P.d_ge_dPt Z z hzZ
+    have hdW : S.d W = S.d Z := le_antisymm hdW_le (S.d_mono hZW)
+    -- Thus `δ(W) = δ(Z)`, so `δ`-optimality of `Z` forces `W = Z`.
+    by_contra hne
+    have hlt := hZ.2 W hWX hZW (Ne.symm hne)
     dsimp only [SubvarSpace.deltaDefect] at hlt
     omega
-  · have hrZ : S.r Z ≤ S.dim Z := S.r_le_dim Z
-    have hrT : S.r T ≤ S.dim T := S.r_le_dim T
-    dsimp only [SubvarSpace.eDefect, SubvarSpace.deltaDefect, SubvarSpace.fiberDim] at hdelta_lt hfib ⊢
-    omega
+  -- Step 2: `Z` itself belongs to `pullbackComps X Z T` (using `pullbackComps_covers_Z`),
+  -- so at a general point `z ∈ Z`, the fiber germ of `p|_T` equals that of `p|_Z`.
+  obtain ⟨W₀, hW₀comp, hZW₀⟩ := P.pullbackComps_covers_Z X Z T hZ.1 hTX hZT
+  have hZ_in_comps : Z ∈ P.pullbackComps X Z T := (hAllEq W₀ hW₀comp hZW₀) ▸ hW₀comp
+  obtain ⟨z, hzZ, hgerm_eq, hgerm_dimZ⟩ :=
+    P.general_pt_fiber_germ_eq X Z T hZ.1 hTX hZT hZ_in_comps hAllEq
+  have hzT : P.memPt z T := P.memPt_mono hZT hzZ
+  -- Step 3: Textbook Fiber Dimension Theorem gives `f(T) ≤ f(Z)`.
+  have hfib : S.fiberDim T ≤ S.fiberDim Z := by
+    calc S.fiberDim T ≤ P.fiberGermDim (P.fiberGermOf T z) := P.fiber_dim_thm T z hzT
+      _ = P.fiberGermDim (P.fiberGermOf Z z) := by rw [hgerm_eq]
+      _ = S.fiberDim Z := hgerm_dimZ
+  -- Step 4: `e(Z) = δ(Z) - f(Z) < δ(T) - f(T) = e(T)`.
+  have hrZ : S.r Z ≤ S.dim Z := S.r_le_dim Z
+  have hrT : S.r T ≤ S.dim T := S.r_le_dim T
+  dsimp only [SubvarSpace.eDefect, SubvarSpace.deltaDefect, SubvarSpace.fiberDim] at hdelta_lt hfib ⊢
+  omega
+
+/-- **Section 4.3 (proved from CDK 1995 Theorem 1.1 + detecting-tuple `mtLe` + specialness)**:
+for a special subvariety `Z`, the local preimage germ of `D_Z` at a very general smooth point
+of `Z` is contained in `germOf Z Z`. -/
+theorem special_preimage_germ_le_proof {S : SubvarSpace} (P : PeriodQuotientSystem S)
+    {Z : S.Subvar} (hZ : S.IsSpecial Z) :
+    P.germLe (P.preimageDomainGerm Z) (P.germOf Z Z) := by
+  by_contra hnot
+  obtain ⟨C, hCirred, hCpre, hCnotZ⟩ := P.exists_irred_comp_not_le hnot
+  obtain ⟨W, hWcl, hZW, hmtWleZ, hCW⟩ := P.cdk_preimage_comp_le_subvar Z C hCirred hCpre
+  have hmtEq : S.mtGroup W = S.mtGroup Z := P.mtLe_antisymm hmtWleZ (P.mtLe_mono hZW)
+  have hWZ : W = Z := hZ.2 W hWcl hZW hmtEq
+  exact hCnotZ (hWZ ▸ hCW)
 
 /-- Non-circular derivation of Lemma 4.2 from `domain_defining_system`,
-`special_preimage_germ_le` (CDK + specialness), and the general `analytic_dim_thm`. -/
+`special_preimage_germ_le_proof` (CDK + specialness), and the general `analytic_dim_thm`. -/
 theorem special_codimension_le_orbit_drop_proof {S : SubvarSpace} (P : PeriodQuotientSystem S)
     (Z U : S.Subvar) (hZ : S.IsSpecial Z) (hU : S.isClosed U) (hZU : S.le Z U) :
     S.dim U - S.dim Z ≤ S.d U - S.d Z := by
   obtain ⟨branch, zeroGerm, hbr_dim, hcut, hzero_le⟩ := P.domain_defining_system Z U hZ hU hZU
   have hle_Z : P.germLe zeroGerm (P.germOf Z Z) :=
-    P.germLe_trans hzero_le (P.special_preimage_germ_le hZ)
+    P.germLe_trans hzero_le (special_preimage_germ_le_proof P hZ)
   have hdim_zero : P.germDim zeroGerm ≤ S.dim Z := by
     have h1 := P.germDim_mono hle_Z
     rwa [P.germDim_of Z Z (S.le_refl Z)] at h1

@@ -1,6 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import GeometricHodgeZP.Defs.GeometricInterfaces
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Matrix.Rank
@@ -241,6 +242,154 @@ theorem residue_rank_eq_of_gap
       simpa using Matrix.rank_of_det_ne_zero hdetK
     have hle := Matrix.rank_submatrix_le (M.map ι) r_idx c_idx
     omega
+
+private lemma stackRows_map {m₁ m₂ n R S : Type*} (f : R → S)
+    (A : Matrix m₁ n R) (B : Matrix m₂ n R) :
+    (stackRows A B).map f = stackRows (A.map f) (B.map f) := by
+  ext i j
+  cases i <;> rfl
+
+private lemma stackRows_mulVec_eq_zero_iff {m₁ m₂ n F : Type*} [Semiring F] [Fintype n]
+    (A : Matrix m₁ n F) (B : Matrix m₂ n F) (v : n → F) :
+    (stackRows A B).mulVec v = 0 ↔ A.mulVec v = 0 ∧ B.mulVec v = 0 := by
+  constructor
+  · intro h
+    constructor
+    · ext i
+      exact congrFun h (Sum.inl i)
+    · ext i
+      exact congrFun h (Sum.inr i)
+  · rintro ⟨hA, hB⟩
+    ext i
+    cases i with
+    | inl i => exact congrFun hA i
+    | inr i => exact congrFun hB i
+
+private lemma rank_stackRows_eq_finrank_range_prod
+    {F m₁ m₂ n : Type*} [Field F] [Fintype m₁] [Fintype m₂] [Fintype n]
+    (A : Matrix m₁ n F) (B : Matrix m₂ n F) :
+    (stackRows A B).rank = Module.finrank F (LinearMap.range (A.mulVecLin.prod B.mulVecLin)) := by
+  let hsum_equiv : (m₁ ⊕ m₂ → F) ≃ₗ[F] (m₁ → F) × (m₂ → F) :=
+    { toFun := fun f => (fun i => f (Sum.inl i), fun j => f (Sum.inr j))
+      invFun := fun p => Sum.elim p.1 p.2
+      left_inv := fun f => by ext x; cases x <;> rfl
+      right_inv := fun ⟨_, _⟩ => rfl
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have hcomp : hsum_equiv.toLinearMap.comp (stackRows A B).mulVecLin =
+      A.mulVecLin.prod B.mulVecLin := by
+    apply LinearMap.ext
+    intro v
+    apply Prod.ext
+    · ext i; rfl
+    · ext j; rfl
+  change Module.finrank F (LinearMap.range (stackRows A B).mulVecLin) = _
+  rw [← hcomp]
+  have hr : LinearMap.range (hsum_equiv.toLinearMap.comp (stackRows A B).mulVecLin) =
+      Submodule.map hsum_equiv.toLinearMap (LinearMap.range (stackRows A B).mulVecLin) :=
+    LinearMap.range_comp _ _
+  rw [hr]
+  let S_r := LinearMap.range (stackRows A B).mulVecLin
+  have heq : LinearMap.range (hsum_equiv.toLinearMap.comp S_r.subtype) =
+      Submodule.map hsum_equiv.toLinearMap S_r := by
+    ext y
+    constructor
+    · rintro ⟨⟨a, ha⟩, rfl⟩
+      exact ⟨a, ha, rfl⟩
+    · rintro ⟨a, ha, rfl⟩
+      exact ⟨⟨a, ha⟩, rfl⟩
+  exact ((LinearEquiv.ofInjective (hsum_equiv.toLinearMap.comp S_r.subtype)
+      (hsum_equiv.injective.comp Subtype.val_injective)).trans
+    (LinearEquiv.ofEq _ _ heq)).finrank_eq
+
+/-- **Section 2.3 residue-to-characteristic-zero lifting under gap**:
+wires `residue_rank_eq_of_gap` and `stacked_rank_increase` directly to lift `s` vectors in
+`ker [J_κ; Ω_κ]` with `P_0`-independent images over `κ` to `s` vectors in
+`ker J_K ∩ ker Ω_K` with `P_0`-independent images over `K` (valid for all `s ≥ 0`). -/
+theorem residue_lift_sample_vecs_of_gap_proof
+    {R K κ mJ mΩ mP n : Type*} [CommRing R] [IsDomain R] [Field K] [Field κ]
+    [Fintype mJ] [DecidableEq mJ] [Fintype mΩ] [DecidableEq mΩ]
+    [Fintype mP] [DecidableEq mP] [Fintype n] [DecidableEq n]
+    (ι : R →+* K) (hι : Function.Injective ι) (π : R →+* κ)
+    (J : Matrix mJ n R) (Ω_mat : Matrix mΩ n R) (P0_mat : Matrix mP n R)
+    (hgapA : ∀ (k : ℕ) (r : Fin k → mJ ⊕ mΩ) (c : Fin k → n),
+      ((stackRows J Ω_mat).submatrix r c).det ≠ 0 →
+        π ((stackRows J Ω_mat).submatrix r c).det ≠ 0)
+    (hgapB : ∀ (k : ℕ) (r : Fin k → (mJ ⊕ mΩ) ⊕ mP) (c : Fin k → n),
+      ((stackRows (stackRows J Ω_mat) P0_mat).submatrix r c).det ≠ 0 →
+        π ((stackRows (stackRows J Ω_mat) P0_mat).submatrix r c).det ≠ 0)
+    (s : ℕ) (vbar : Fin s → (n → κ))
+    (hvJ : ∀ i, (J.map π).mulVec (vbar i) = 0)
+    (hvΩ : ∀ i, (Ω_mat.map π).mulVec (vbar i) = 0)
+    (hind : LinearIndependent κ (fun i => (P0_mat.map π).mulVec (vbar i))) :
+    ∃ v : Fin s → LinearMap.ker (J.map ι).mulVecLin,
+      (∀ i, (Ω_mat.map ι).mulVec (v i).1 = 0) ∧
+      LinearIndependent K (fun i => (P0_mat.map ι).mulVec (v i).1) := by
+  let A : Matrix (mJ ⊕ mΩ) n R := stackRows J Ω_mat
+  let B : Matrix ((mJ ⊕ mΩ) ⊕ mP) n R := stackRows A P0_mat
+  -- Step 1: Lower bound over residue field `κ` via `stacked_rank_increase`.
+  have hker_vbar : ∀ i, vbar i ∈ LinearMap.ker (A.map π).mulVecLin := by
+    intro i
+    rw [LinearMap.mem_ker]
+    change (A.map π).mulVec (vbar i) = 0
+    rw [stackRows_map, stackRows_mulVec_eq_zero_iff]
+    exact ⟨hvJ i, hvΩ i⟩
+  let S_κ : Submodule κ (mP → κ) :=
+    Submodule.map (P0_mat.map π).mulVecLin (LinearMap.ker (A.map π).mulVecLin)
+  let w_κ : Fin s → S_κ := fun i =>
+    ⟨(P0_mat.map π).mulVec (vbar i), ⟨vbar i, hker_vbar i, rfl⟩⟩
+  have hw_κ_li : LinearIndependent κ w_κ :=
+    LinearIndependent.of_comp S_κ.subtype hind
+  have hs_le_κ : s ≤ Module.finrank κ S_κ := by
+    simpa using hw_κ_li.fintype_card_le_finrank
+  have hinc_κ : (B.map π).rank = (A.map π).rank + Module.finrank κ S_κ := by
+    have h1 : (B.map π).rank =
+        Module.finrank κ (LinearMap.range ((A.map π).mulVecLin.prod (P0_mat.map π).mulVecLin)) := by
+      dsimp only [B]
+      rw [stackRows_map]
+      exact rank_stackRows_eq_finrank_range_prod (A.map π) (P0_mat.map π)
+    rw [h1]
+    exact stacked_rank_increase (A.map π).mulVecLin (P0_mat.map π).mulVecLin
+  -- Step 2: Transfer both stacked ranks from `κ` to `K` via `residue_rank_eq_of_gap`.
+  have hrkA : (A.map ι).rank = (A.map π).rank :=
+    residue_rank_eq_of_gap ι hι π A hgapA
+  have hrkB : (B.map ι).rank = (B.map π).rank :=
+    residue_rank_eq_of_gap ι hι π B hgapB
+  -- Step 3: Recover `s ≤ finrank K (P0_K (ker [J_K; Ω_K]))` via `stacked_rank_increase`.
+  let S_K : Submodule K (mP → K) :=
+    Submodule.map (P0_mat.map ι).mulVecLin (LinearMap.ker (A.map ι).mulVecLin)
+  have hinc_K : (B.map ι).rank = (A.map ι).rank + Module.finrank K S_K := by
+    have h1 : (B.map ι).rank =
+        Module.finrank K (LinearMap.range ((A.map ι).mulVecLin.prod (P0_mat.map ι).mulVecLin)) := by
+      dsimp only [B]
+      rw [stackRows_map]
+      exact rank_stackRows_eq_finrank_range_prod (A.map ι) (P0_mat.map ι)
+    rw [h1]
+    exact stacked_rank_increase (A.map ι).mulVecLin (P0_mat.map ι).mulVecLin
+  have hs_le_K : s ≤ Module.finrank K S_K := by omega
+  -- Step 4: Choose `s` basis vectors in `S_K` and lift preimages in `ker J_K ∩ ker Ω_K`.
+  let b := Module.finBasis K S_K
+  have hex : ∀ i : Fin s, ∃ u : n → K,
+      u ∈ LinearMap.ker (A.map ι).mulVecLin ∧
+      (P0_mat.map ι).mulVec u = (b (Fin.castLE hs_le_K i) : mP → K) := by
+    intro i
+    rcases (b (Fin.castLE hs_le_K i)).2 with ⟨u, hu, hPu⟩
+    exact ⟨u, hu, hPu⟩
+  choose u hu_ker hu_P0 using hex
+  have hu_JΩ : ∀ i, (J.map ι).mulVec (u i) = 0 ∧ (Ω_mat.map ι).mulVec (u i) = 0 := by
+    intro i
+    have hA0 : (A.map ι).mulVec (u i) = 0 := hu_ker i
+    rw [stackRows_map, stackRows_mulVec_eq_zero_iff] at hA0
+    exact hA0
+  refine ⟨fun i => ⟨u i, (hu_JΩ i).1⟩, fun i => (hu_JΩ i).2, ?_⟩
+  have hcomp : (fun i => (P0_mat.map ι).mulVec (u i)) =
+      S_K.subtype ∘ (fun i => b (Fin.castLE hs_le_K i)) := by
+    ext i j
+    exact congrFun (hu_P0 i) j
+  rw [hcomp]
+  have hli_sub : LinearIndependent K (fun i => b (Fin.castLE hs_le_K i)) :=
+    b.linearIndependent.comp (Fin.castLE hs_le_K) (Fin.castLE_injective hs_le_K)
+  exact hli_sub.map' S_K.subtype (Submodule.ker_subtype S_K)
 
 end ResidueRankPreservation
 

@@ -2,6 +2,7 @@
 module
 
 public import GeometricHodgeZP.Defs.GeometricInterfaces
+import GeometricHodgeZP.Proofs.PathGeometric
 import GeometricHodgeZP.Proofs.RankComparison
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Tactic.Linarith
@@ -13,7 +14,7 @@ namespace GeometricHodgeZP
 theorem e_optima_countable_of_finite_lifts_proof (S : SubvarSpace) (X : LocalClosedInput S)
     {ι : Type*} [Countable ι] (fam : ι → Finset S.Subvar)
     (hlift : ∀ Z, S.IsEOptimalIn X Z →
-      ∃ i : ι, ∃ W ∈ fam i, W ∈ X.relClosed ∧ S.le Z W ∧ S.d W = S.d Z) :
+      ∃ i : ι, ∃ W ∈ fam i, W ∈ X.relClosed ∧ S.le Z W ∧ S.d W ≤ S.d Z) :
     (S.eOptimaIn X).Countable := by
   have hsub : S.eOptimaIn X ⊆ ⋃ i : ι, (fam i : Set S.Subvar) := by
     intro Z hZ
@@ -41,43 +42,100 @@ theorem countable_orbit_forces_algebraic_proof {G α : Type*} [Group G] (act : G
 /-- Derive `d(σ Z) = d(Z)` from pointwise `Aut(ℂ/Q̄)`-invariance of `d({z})` (Goel
 Theorem 1.2) and the pointwise maximum formula `d(Z) = max_{z ∈ Z(ℂ)} d({z})`. -/
 theorem gal_preserves_d_of_pointwise {S : SubvarSpace} {X : LocalClosedInput S}
-    (A : ArithmeticInput S X) (σ : A.Galois) (Z : S.Subvar) :
-    S.d (A.galAct σ Z) = S.d Z := by
-  have hle1 : S.d Z ≤ S.d (A.galAct σ Z) := by
-    obtain ⟨z, hzZ, hdz⟩ := A.d_attained Z
-    have hmem : A.memPt (A.galPt σ z) (A.galAct σ Z) := (A.galPt_mem σ z Z).mp hzZ
-    have h1 : A.dPt (A.galPt σ z) ≤ S.d (A.galAct σ Z) := A.d_ge_dPt (A.galAct σ Z) _ hmem
-    rw [A.galPt_dPt, hdz] at h1
+    (D : DescentInput S X) (σ : D.Galois) (Z : S.Subvar) :
+    S.d (D.galAct σ Z) = S.d Z := by
+  have hle1 : S.d Z ≤ S.d (D.galAct σ Z) := by
+    obtain ⟨z, hzZ, hdz⟩ := D.d_attained Z
+    have hmem : D.memPt (D.galPt σ z) (D.galAct σ Z) := (D.galPt_mem σ z Z).mp hzZ
+    have h1 : D.dPt (D.galPt σ z) ≤ S.d (D.galAct σ Z) := D.d_ge_dPt (D.galAct σ Z) _ hmem
+    rw [D.galPt_dPt, hdz] at h1
     exact h1
-  have hle2 : S.d (A.galAct σ Z) ≤ S.d Z := by
-    obtain ⟨w, hw, hdw⟩ := A.d_attained (A.galAct σ Z)
-    have hmem : A.memPt (A.galPt σ⁻¹ w) Z := by
-      have h1 := (A.galPt_mem σ⁻¹ w (A.galAct σ Z)).mp hw
-      rwa [A.gal_inv σ Z] at h1
-    have h1 : A.dPt (A.galPt σ⁻¹ w) ≤ S.d Z := A.d_ge_dPt Z _ hmem
-    rw [A.galPt_dPt, hdw] at h1
+  have hle2 : S.d (D.galAct σ Z) ≤ S.d Z := by
+    obtain ⟨w, hw, hdw⟩ := D.d_attained (D.galAct σ Z)
+    have hmem : D.memPt (D.galPt σ⁻¹ w) Z := by
+      have h1 := (D.galPt_mem σ⁻¹ w (D.galAct σ Z)).mp hw
+      rwa [D.gal_inv σ Z] at h1
+    have h1 : D.dPt (D.galPt σ⁻¹ w) ≤ S.d Z := D.d_ge_dPt Z _ hmem
+    rw [D.galPt_dPt, hdw] at h1
     exact h1
   exact le_antisymm hle2 hle1
 
-/-- Non-circular Section 2.3 deduction: from `GapLiftData` for an internal `e`-optimum
-`Z_int`, derive `Y_int = Z_int` and hence `IsLow Z_int` via
-`stacked_kernel_projection_rank_ge_proof`, `rank_comparison_forces_e_le_proof`, and
-internal `e`-optimality. -/
-theorem internal_optimum_is_low_of_gap_lift {S_int : SubvarSpace}
+/-- Section 2.1 `Q̄`-descent theorem applied uniformly to any `DescentInput S X` (used on
+both the base `S` and its finite étale level-4 cover `S_level`). Proves `d(W) = d(Z)`
+from `cdk_lift`'s `d(W) ≤ d(Z)` and `S.d_mono`. -/
+theorem descent_of_descent_input {S : SubvarSpace} {X : LocalClosedInput S}
+    (D : DescentInput S X) :
+    ∀ Z, S.IsEOptimalIn X Z → D.DefinedOverQbar Z := by
+  have hCount : (S.eOptimaIn X).Countable := by
+    refine e_optima_countable_of_finite_lifts_proof S X D.cdkFamily ?_
+    intro Z hZ
+    obtain ⟨idx, W, hWmem, hWX, hZW, hdW_le⟩ := D.cdk_lift Z hZ.1
+    exact ⟨idx, W, hWmem, hWX, hZW, hdW_le⟩
+  have hGal : ∀ σ Z, Z ∈ S.eOptimaIn X → D.galAct σ Z ∈ S.eOptimaIn X := by
+    intro σ Z hZ
+    refine ⟨D.gal_preserves_relClosed σ Z hZ.1, ?_⟩
+    intro W hWX hle hne
+    let W' := D.galAct σ⁻¹ W
+    have hW'X : W' ∈ X.relClosed := D.gal_preserves_relClosed σ⁻¹ W hWX
+    have hZW' : S.le Z W' := by
+      have h1 := D.gal_preserves_le σ⁻¹ (D.galAct σ Z) W hle
+      rwa [D.gal_inv σ Z] at h1
+    have hZW'_ne : Z ≠ W' := by
+      intro heq
+      apply hne
+      have h1 := congrArg (D.galAct σ) heq
+      have hinv : D.galAct σ W' = W := by
+        simpa [W'] using D.gal_inv σ⁻¹ W
+      exact h1.trans hinv
+    have hlt := hZ.2 W' hW'X hZW' hZW'_ne
+    have hdZ := gal_preserves_d_of_pointwise D σ Z
+    have hdW := gal_preserves_d_of_pointwise D σ⁻¹ W
+    have heZ : S.eDefect (D.galAct σ Z) = S.eDefect Z := by
+      simp [SubvarSpace.eDefect, hdZ, D.gal_preserves_dim]
+    have heW : S.eDefect W' = S.eDefect W := by
+      simp [SubvarSpace.eDefect, W', hdW, D.gal_preserves_dim]
+    linarith
+  intro Z hZ
+  exact D.definedOverQbar_of_countable_orbit Z
+    (countable_orbit_forces_algebraic_proof D.galAct (S.eOptimaIn X) hCount hGal hZ)
+
+/-- Non-circular Section 2.3 deduction: from `OpenAIGapData` for an internal `e`-optimum
+`Z_int`, lift `s = dim Z_int` sample vectors from residue field `κ` to `ker J_K ∩ ker Ω_K`
+via `residue_lift_sample_vecs_of_gap_proof` (using `residue_rank_eq_of_gap` +
+`stacked_rank_increase`), then apply `stacked_kernel_projection_rank_ge_proof` on the full
+tangent space `T_q T = ker J_K` and `rank_comparison_forces_e_le_proof` to deduce
+`Y_int = Z_int` and hence `IsLow Z_int` (valid for both `s = 0` and `s > 0`). -/
+theorem internal_optimum_is_low_of_openai_gap {S_int : SubvarSpace}
     {X_int : LocalClosedInput S_int} {IsLow : S_int.Subvar → Prop}
     {Z_int : S_int.Subvar} (hZ_opt : S_int.IsEOptimalIn X_int Z_int)
-    (G : GapLiftData S_int X_int IsLow Z_int) : IsLow Z_int := by
+    (G : OpenAIGapData S_int X_int IsLow Z_int) : IsLow Z_int := by
+  obtain ⟨v, hvΩ, hvInd⟩ :=
+    residue_lift_sample_vecs_of_gap_proof G.ι G.ι_inj G.π G.J G.Ω_mat G.P0_mat
+      G.gap_JΩ G.gap_JΩP0 (S_int.dim Z_int) G.vbar G.vbar_ker_J G.vbar_ker_Ω G.vbar_P0_indep
+  let Ω_res : LinearMap.ker (G.J.map G.ι).mulVecLin →ₗ[G.K] (G.mΩ → G.K) :=
+    (G.Ω_mat.map G.ι).mulVecLin.comp (LinearMap.ker (G.J.map G.ι).mulVecLin).subtype
+  have hker : LinearMap.ker Ω_res ≤ LinearMap.ker (G.diff.comp G.dπ_q) := by
+    intro t ht
+    rw [LinearMap.mem_ker]
+    exact G.ker_Ω_le t ht
+  have hv_base_ind : LinearIndependent G.K (fun i => G.baseProj (G.dπ_q (v i))) := by
+    have hfun : (fun i => G.baseProj (G.dπ_q (v i))) =
+        (fun i => (G.P0_mat.map G.ι).mulVec (v i).1) := by
+      ext i j
+      exact congrFun (G.baseProj_comp_dπ (v i)) j
+    rw [hfun]
+    exact hvInd
   have hRankLow : S_int.d G.Y_int + S_int.dim Z_int ≤
-      Module.finrank G.k (LinearMap.range G.dπ_q) := by
+      Module.finrank G.K (LinearMap.range G.dπ_q) := by
     have h := stacked_kernel_projection_rank_ge_proof
-      G.Ω_q G.dπ_q G.diff G.baseProj G.ker_Ω_le
-      (S_int.dim Z_int) G.sampleVecs G.sampleVecs_ker_Ω G.sampleVecs_base_indep
+      Ω_res G.dπ_q G.diff G.baseProj hker
+      (S_int.dim Z_int) v hvΩ hv_base_ind
     rwa [G.diff_rank_eq_dY] at h
   have heLe : S_int.eDefect G.Y_int ≤ S_int.eDefect Z_int :=
     rank_comparison_forces_e_le_proof
       (S_int.d Z_int) (S_int.dim Z_int)
       (S_int.d G.Y_int) (S_int.dim G.Y_int)
-      (Module.finrank G.k (LinearMap.range G.dπ_q))
+      (Module.finrank G.K (LinearMap.range G.dπ_q))
       hRankLow G.dπ_rank_le
   have hEq : G.Y_int = Z_int := by
     by_contra hne
@@ -87,45 +145,22 @@ theorem internal_optimum_is_low_of_gap_lift {S_int : SubvarSpace}
 
 theorem arithmetic_optima_finite_and_descent_proof {S : SubvarSpace} {X : LocalClosedInput S}
     (A : ArithmeticInput S X) :
-    (S.eOptimaIn X).Finite ∧ ∀ Z, S.IsEOptimalIn X Z → A.DefinedOverQbar Z := by
-  have hCount : (S.eOptimaIn X).Countable :=
-    e_optima_countable_of_finite_lifts_proof S X A.cdkFamily A.cdk_lift
-  have hGal : ∀ σ Z, Z ∈ S.eOptimaIn X → A.galAct σ Z ∈ S.eOptimaIn X := by
-    intro σ Z hZ
-    refine ⟨A.gal_preserves_relClosed σ Z hZ.1, ?_⟩
-    intro W hWX hle hne
-    let W' := A.galAct σ⁻¹ W
-    have hW'X : W' ∈ X.relClosed := A.gal_preserves_relClosed σ⁻¹ W hWX
-    have hZW' : S.le Z W' := by
-      have h1 := A.gal_preserves_le σ⁻¹ (A.galAct σ Z) W hle
-      rwa [A.gal_inv σ Z] at h1
-    have hZW'_ne : Z ≠ W' := by
-      intro heq
-      apply hne
-      have h1 := congrArg (A.galAct σ) heq
-      have hinv : A.galAct σ W' = W := by
-        simpa [W'] using A.gal_inv σ⁻¹ W
-      exact h1.trans hinv
-    have hlt := hZ.2 W' hW'X hZW' hZW'_ne
-    have hdZ := gal_preserves_d_of_pointwise A σ Z
-    have hdW := gal_preserves_d_of_pointwise A σ⁻¹ W
-    have heZ : S.eDefect (A.galAct σ Z) = S.eDefect Z := by
-      simp [SubvarSpace.eDefect, hdZ, A.gal_preserves_dim]
-    have heW : S.eDefect W' = S.eDefect W := by
-      simp [SubvarSpace.eDefect, W', hdW, A.gal_preserves_dim]
-    linarith
-  have hDesc : ∀ Z, S.IsEOptimalIn X Z → A.DefinedOverQbar Z := by
-    intro Z hZ
-    exact A.definedOverQbar_of_countable_orbit Z
-      (countable_orbit_forces_algebraic_proof A.galAct (S.eOptimaIn X) hCount hGal hZ)
-  have hLevelDesc : ∀ Z', A.S_level.IsEOptimalIn A.X_level Z' → A.DefinedOverQbarLevel Z' :=
-    A.level_descent_of_base hDesc
+    (S.eOptimaIn X).Finite ∧ ∀ Z, S.IsEOptimalIn X Z → A.baseDescent.DefinedOverQbar Z := by
+  have hDesc : ∀ Z, S.IsEOptimalIn X Z → A.baseDescent.DefinedOverQbar Z :=
+    descent_of_descent_input A.baseDescent
+  have hLevelDesc : ∀ Z', A.S_level.IsEOptimalIn A.X_level Z' → A.levelDescent.DefinedOverQbar Z' :=
+    descent_of_descent_input A.levelDescent
   have hLevelFin : (A.S_level.eOptimaIn A.X_level).Finite := by
     by_contra hInf
-    obtain ⟨Z_int, hZ_opt, hNotBothLow⟩ := A.unbounded_optimizer_of_infinite hInf hLevelDesc
-    obtain ⟨G⟩ := A.gap_lift_exists Z_int hZ_opt
-    have hZLow : A.IsLow Z_int := internal_optimum_is_low_of_gap_lift hZ_opt G
-    exact hNotBothLow ⟨A.low_implies_B_low Z_int hZLow, A.low_implies_H_low Z_int hZLow⟩
+    obtain ⟨Z_int, hZ_opt, hZ_elig, hNotBothLow⟩ :=
+      A.unbounded_optimizer_of_infinite hInf hLevelDesc
+    have hPG : A.cohomData.IsPathGeomLevel :=
+      path_geometric_of_smooth_proj_cohomology_proof A.cohomData
+    obtain ⟨G⟩ := A.openai_sampling_and_gap_lift hPG Z_int hZ_opt.1 hZ_elig
+    have hZLow : A.IsLow Z_int := internal_optimum_is_low_of_openai_gap hZ_opt G
+    exact hNotBothLow
+      ⟨A.low_implies_B_low Z_int hZ_elig hZLow,
+        A.low_implies_H_low hPG Z_int hZ_elig hZLow⟩
   have hSub : S.eOptimaIn X ⊆ A.push '' (A.S_level.eOptimaIn A.X_level) := by
     intro Z hZ
     obtain ⟨Z', hZ'rc, hZ'push, hZ'dim, hZ'd⟩ := A.lift_exists Z hZ.1

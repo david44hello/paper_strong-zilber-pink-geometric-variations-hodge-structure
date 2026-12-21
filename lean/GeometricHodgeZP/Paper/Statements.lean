@@ -3,11 +3,17 @@ module
 
 public import GeometricHodgeZP.Defs.DefectAndOptima
 public import GeometricHodgeZP.Defs.LieAlgebraCore
+public import GeometricHodgeZP.Defs.HodgeProjection
+public import GeometricHodgeZP.Defs.HorizontalODE
+public import GeometricHodgeZP.Defs.PathGeometric
 public import GeometricHodgeZP.Defs.GeometricInterfaces
 public import Mathlib.Algebra.Lie.BaseChange
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 import GeometricHodgeZP.Proofs.ArithmeticDescent
+import GeometricHodgeZP.Proofs.HodgeProjection
+import GeometricHodgeZP.Proofs.HorizontalODE
+import GeometricHodgeZP.Proofs.PathGeometric
 import GeometricHodgeZP.Proofs.IncidenceCore
 import GeometricHodgeZP.Proofs.Uniformity
 import GeometricHodgeZP.Proofs.PeriodAndAtypical
@@ -59,7 +65,7 @@ locally closed `X ⊂ S` over `Q̄` has only finitely many `e`-optimal subvariet
 and each is defined over `Q̄`. -/
 theorem arithmetic_optima_finite_and_descent {S : SubvarSpace} {X : LocalClosedInput S}
     (A : ArithmeticInput S X) :
-    (S.eOptimaIn X).Finite ∧ ∀ Z, S.IsEOptimalIn X Z → A.DefinedOverQbar Z :=
+    (S.eOptimaIn X).Finite ∧ ∀ Z, S.IsEOptimalIn X Z → A.baseDescent.DefinedOverQbar Z :=
   arithmetic_optima_finite_and_descent_proof A
 
 /-! ### Section 3: Uniformity Without an Arithmetic Base Field -/
@@ -126,7 +132,9 @@ theorem special_codimension_le_horizontal_drop {S : SubvarSpace} (P : PeriodQuot
 /-- Corollary 4.6: If `V` has level at least three in the sense of Baldi--Klingler--Ullmo
 Definitions 4.13 and 4.15, the entire strict Hodge locus is algebraic (a finite union of
 proper special subvarieties), with no simplicity assumption on the adjoint generic
-Mumford--Tate group. -/
+Mumford--Tate group. Wired directly through `hodge_piece_split_of_definite`,
+`graded_simple_lie_generated_by_high_degrees`, and
+`descending_ideal_chain_captures_simple_factor`. -/
 theorem high_level_strict_hodge_locus_algebraic {S : SubvarSpace}
     (P : PeriodQuotientSystem S) (hlev : P.levelGeThree) :
     S.IsFiniteUnionOf { Z | S.IsProperSpecial Z } :=
@@ -135,12 +143,12 @@ theorem high_level_strict_hodge_locus_algebraic {S : SubvarSpace}
 /-! ### Unconditional Core Deductions (Pure Mathlib, Zero External Inputs) -/
 
 /-- Section 2.1 (countability): If every `e`-optimum of a general locally closed input `X`
-lifts to a member of countably many finite families preserving `d`, then `O_e(X)` is
+lifts to a member of countably many finite families with `d(W) ≤ d(Z)`, then `O_e(X)` is
 countable. -/
 theorem e_optima_countable_of_finite_lifts (S : SubvarSpace) (X : LocalClosedInput S)
     {ι : Type*} [Countable ι] (fam : ι → Finset S.Subvar)
     (hlift : ∀ Z, S.IsEOptimalIn X Z →
-      ∃ i : ι, ∃ W ∈ fam i, W ∈ X.relClosed ∧ S.le Z W ∧ S.d W = S.d Z) :
+      ∃ i : ι, ∃ W ∈ fam i, W ∈ X.relClosed ∧ S.le Z W ∧ S.d W ≤ S.d Z) :
     (S.eOptimaIn X).Countable :=
   e_optima_countable_of_finite_lifts_proof S X fam hlift
 
@@ -151,6 +159,43 @@ theorem countable_orbit_forces_algebraic {G α : Type*} [Group G] (act : G → �
     {x : α} (hx : x ∈ P) :
     (Set.range (fun g : G => act g x)).Countable :=
   countable_orbit_forces_algebraic_proof act P hP hact hx
+
+/-- Section 2.2 (arbitrary-degree path-geometricity of smooth projective cohomology):
+for any finite direct sum of smooth projective cohomology summands in arbitrary degrees `k`,
+cohomology vanishing for `k > 2b`, affine replacement (`b + N ≥ k`), iterated Hamm--Lê
+(1985, Theorem 1.1.3(ii)) affine hyperplane cuts down to relative dimension `k`, and OpenAI
+Proposition 10.1 / Theorem 10.4 imply path-geometricity on the level cover. Wired directly
+into Proposition 2.1. -/
+theorem path_geometric_of_smooth_proj_cohomology (D : SmoothProjCohomologyData) :
+    D.IsPathGeomLevel :=
+  path_geometric_of_smooth_proj_cohomology_proof D
+
+/-- Section 2.3 (residue-to-characteristic-zero lifting under gap): Given moderate-ring
+matrices `(J, Ω, P_0)` over an integral domain `R` with injection `ι : R →+* K` and residue
+map `π : R →+* κ`, if every nonzero square minor of `[J; Ω]` and `[J; Ω; P_0]` has nonzero
+residue and `s` vectors in `ker [J_κ; Ω_κ]` have `P_0`-independent images over `κ`, then
+there exist `s` vectors in `ker J_K ∩ ker Ω_K` whose `P_0`-images are linearly independent
+over `K`. Wired directly into Proposition 2.1. -/
+theorem residue_lift_sample_vecs_of_gap
+    {R K κ mJ mΩ mP n : Type*} [CommRing R] [IsDomain R] [Field K] [Field κ]
+    [Fintype mJ] [DecidableEq mJ] [Fintype mΩ] [DecidableEq mΩ]
+    [Fintype mP] [DecidableEq mP] [Fintype n] [DecidableEq n]
+    (ι : R →+* K) (hι : Function.Injective ι) (π : R →+* κ)
+    (J : Matrix mJ n R) (Ω_mat : Matrix mΩ n R) (P0_mat : Matrix mP n R)
+    (hgapA : ∀ (k : ℕ) (r : Fin k → mJ ⊕ mΩ) (c : Fin k → n),
+      ((stackRows J Ω_mat).submatrix r c).det ≠ 0 →
+        π ((stackRows J Ω_mat).submatrix r c).det ≠ 0)
+    (hgapB : ∀ (k : ℕ) (r : Fin k → (mJ ⊕ mΩ) ⊕ mP) (c : Fin k → n),
+      ((stackRows (stackRows J Ω_mat) P0_mat).submatrix r c).det ≠ 0 →
+        π ((stackRows (stackRows J Ω_mat) P0_mat).submatrix r c).det ≠ 0)
+    (s : ℕ) (vbar : Fin s → (n → κ))
+    (hvJ : ∀ i, (J.map π).mulVec (vbar i) = 0)
+    (hvΩ : ∀ i, (Ω_mat.map π).mulVec (vbar i) = 0)
+    (hind : LinearIndependent κ (fun i => (P0_mat.map π).mulVec (vbar i))) :
+    ∃ v : Fin s → LinearMap.ker (J.map ι).mulVecLin,
+      (∀ i, (Ω_mat.map ι).mulVec (v i).1 = 0) ∧
+      LinearIndependent K (fun i => (P0_mat.map ι).mulVec (v i).1) :=
+  residue_lift_sample_vecs_of_gap_proof ι hι π J Ω_mat P0_mat hgapA hgapB s vbar hvJ hvΩ hind
 
 /-- Section 2.3 (tangent-space difference-map rank-nullity bound, valid for all `s ≥ 0`
 including `s = 0`): on `T = T_q T`, if `ker Ω ⊆ ker (diff ∘ dπ)` and `s` vectors in `ker Ω`
@@ -178,6 +223,32 @@ theorem rank_comparison_forces_e_le (dZ dimZ dY dimY rPi : ℕ)
     (h1 : dY + dimZ ≤ rPi) (h2 : rPi ≤ dimY + dZ) :
     (dY : ℤ) - (dimY : ℤ) ≤ (dZ : ℤ) - (dimZ : ℤ) :=
   rank_comparison_forces_e_le_proof dZ dimZ dY dimY rPi h1 h2
+
+/-- Section 3.1 Equation (1) (projection increment inequality from Deligne strictness +
+OpenAI Lemma 6.2): for a strict projection of complexified Hodge-filtered generic
+Mumford--Tate Lie algebras along `A ⊆ B`, `0 ≤ d(A) - d(π A) ≤ d(B) - d(π B)` and
+`d(A) ≤ d(B)`. Wired directly into Lemma 3.1 and Proposition 3.2. -/
+theorem projection_increment_of_strict_hodge_proj {dA dB dπA dπB : ℕ}
+    (H : HodgeStrictProjData dA dB dπA dπB) :
+    dπA ≤ dA ∧ dπB ≤ dB ∧ dA ≤ dB ∧
+      (dA : ℤ) - (dπA : ℤ) ≤ (dB : ℤ) - (dπB : ℤ) :=
+  projection_increment_of_strict_hodge_proj_proof H
+
+/-- Section 3.3 (graph subquotient drop monotonicity in Proposition 3.2): for a Hodge-strict
+representation `ρ : g_H → g_V`, the graph subspaces `graphSubspace ρ` (on `W`) and
+`graphSubspaceOn ρ g_H_Z` (on `Z`) inside `G_H × G_V` with product filtration `F0_H × F0_V`
+have flag-orbit dimensions `dHW` and `dHZ` respectively (`d_{H⊕V} = d_H`), and Equation (1)
+yields `0 ≤ d_H(Z) - d_V(Z) ≤ d_H(W) - d_V(W)`. Wired directly into Proposition 3.2. -/
+theorem graph_hodge_subquotient_drop_mono {dHZ dHW dVZ dVW : ℕ}
+    (H : HodgeGraphSubquotientData dHZ dHW dVZ dVW) :
+    Module.finrank ℂ
+      (graphSubspace H.ρ ⧸ ((H.F0_H.prod H.F0_V).comap (graphSubspace H.ρ).subtype)) = dHW ∧
+    Module.finrank ℂ
+      (graphSubspaceOn H.ρ H.g_H_Z ⧸
+        ((H.F0_H.prod H.F0_V).comap (graphSubspaceOn H.ρ H.g_H_Z).subtype)) = dHZ ∧
+    dVZ ≤ dHZ ∧ dVW ≤ dHW ∧
+      (dHZ : ℤ) - (dVZ : ℤ) ≤ (dHW : ℤ) - (dVW : ℤ) :=
+  graph_hodge_subquotient_drop_mono_proof H
 
 /-- Section 3.1 (telescoping core of Lemma 3.1, with monotonicity `d(P_0) ≤ d(T_0)`):
 summing `t + 1` strict increment gains over a parameter space of dimension at most `t`
@@ -236,6 +307,29 @@ theorem bku_numerical_atypical_iff_delta_lt (dS rS dZ rZ : ℕ) :
       (dZ : ℤ) - (rZ : ℤ) < (dS : ℤ) - (rS : ℤ) :=
   bku_numerical_atypical_iff_delta_lt_proof dS rS dZ rZ
 
+/-- Section 4.5 (hyperplane-cutting induction in Lemma 4.5): Cutting a `b`-dimensional
+germ `C` (`b ≥ 1`) with `dim (C ∩ E) < b` by `b - 1` general hyperplanes yields a
+1-dimensional curve germ `Γ ⊆ C` with `dim (Γ ∩ E) = 0 < 1` (hence `¬ Γ ≤ E`). Wired
+directly into Lemma 4.5. -/
+theorem hyperplane_cut_to_curve_germ {α : Type*} (le : α → α → Prop) (dim : α → ℕ)
+    (inter : α → α → α)
+    (hle_refl : ∀ A, le A A)
+    (hle_trans : ∀ {A B C}, le A B → le B C → le A C)
+    (hinter_eq : ∀ {A B}, le A B → inter A B = A)
+    (hcut : ∀ {C E}, 2 ≤ dim C → dim (inter C E) < dim C →
+      ∃ C', le C' C ∧ dim C' = dim C - 1 ∧ dim (inter C' E) < dim C')
+    {C E : α} (hdim : 1 ≤ dim C) (hdrop : dim (inter C E) < dim C) :
+    ∃ Γ : α, le Γ C ∧ dim Γ = 1 ∧ dim (inter Γ E) = 0 ∧ ¬ le Γ E :=
+  hyperplane_cut_to_curve_germ_proof le dim inter hle_refl hle_trans hinter_eq hcut hdim hdrop
+
+/-- Section 4.5 (Grönwall horizontal ODE uniqueness in Lemma 4.5): Every `C^1` horizontal
+arc `γ(t) = (u(t), v(t))` in a local chart with `v(0) = 0` whose velocity lies in a
+Lipschitz frame tangent to `{v = 0}` stays in `{v = 0}` on `[0, T]`. Proved unconditionally
+via Mathlib's `eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right` and wired directly into Lemma 4.5. -/
+theorem horizontal_arc_stays_in_subdomain (A : HorizontalArcChartData) :
+    ∀ t ∈ Set.Icc 0 A.T, A.v t = 0 :=
+  horizontal_arc_stays_in_subdomain_proof A
+
 /-- Section 4.5 (Hodge grading drop): If nonnegative grading codimensions over negative
 degrees sum to at most the degree-`(-1)` drop, then every degree `i ≠ -1` has zero drop. -/
 theorem hodge_grading_drop_forces_high_eq (s : Finset ℤ) (Δ : ℤ → ℕ)
@@ -243,13 +337,25 @@ theorem hodge_grading_drop_forces_high_eq (s : Finset ℤ) (Δ : ℤ → ℕ)
     ∀ i ∈ s, i ≠ -1 → Δ i = 0 :=
   hodge_grading_drop_forces_high_eq_proof s Δ hneg1 hsum
 
+/-- Section 4.5 (polarized Hodge-Hermitian splitting in Corollary 4.6): In a finite-dimensional
+real Lie algebra with `RealGradedHodgeLieData`, definiteness of `(x, y) ↦ B(x, conj y)` on
+`L^1` implies `L^1 ≤ K^1 ⊔ (K^⊥)^1` and `L^{-1} ≤ K^{-1} ⊔ (K^⊥)^{-1}`. Wired directly into
+Corollary 4.6. -/
+theorem hodge_piece_split_of_definite
+    {L_R : Type*} [LieRing L_R] [LieAlgebra ℝ L_R] [Module.Finite ℝ L_R]
+    (D : RealGradedHodgeLieData L_R)
+    (hdef : ∀ x ∈ D.piece 1, x ≠ 0 → D.B x (complexConj x) ≠ 0) :
+    D.piece 1 ≤ D.Kpiece 1 ⊔ D.Lpiece 1 ∧
+    D.piece (-1) ≤ D.Kpiece (-1) ⊔ D.Lpiece (-1) :=
+  hodge_piece_split_of_definite_proof D hdef
+
 /-- Section 4.5 (real-simple direct Killing-orthogonal proof of BKU Proposition 7.5 in
 Corollary 4.6): For a simple REAL Lie algebra `L_R` whose complexification `ℂ ⊗[ℝ] L_R`
 carries a Hodge `ℤ`-grading of level at least 3 generated by `L^1 ∪ L^{-1}` with
 conjugation-compatible nondegenerate symmetric invariant grade-orthogonal form `B`, if
-`L^{±1} ⊆ K^{±1} + (K^⊥)^{±1}` (from definiteness of the polarized Hodge Hermitian form),
-then the `ℂ`-subalgebra `K` generated by `⨁_{|i| ≥ 2} L^i` equals all of `ℂ ⊗[ℝ] L_R`.
-Uses real simplicity of `L_R` directly via complex conjugation descent of ideals. -/
+`L^{±1} ⊆ K^{±1} + (K^⊥)^{±1}`, then the `ℂ`-subalgebra `K` generated by `⨁_{|i| ≥ 2} L^i`
+equals all of `ℂ ⊗[ℝ] L_R`. Uses real simplicity of `L_R` directly via complex conjugation
+descent of ideals. Wired directly into Corollary 4.6. -/
 theorem graded_simple_lie_generated_by_high_degrees
     {L_R : Type*} [LieRing L_R] [LieAlgebra ℝ L_R]
     [LieAlgebra.IsSimple ℝ L_R]
@@ -264,7 +370,7 @@ simple factor descent in Corollary 4.6): For a finite-dimensional simple Lie alg
 over a field `k`, a `k`-subspace `A ⊆ L`, and a field extension `E/k` with a nonzero
 `E`-ideal `I_E ⊆ E ⊗_k A` of `E ⊗_k L`, there exists `N` such that `descendingIdealChain A N`
 stabilizes (`= descendingIdealChain A (N + 1)`), is a `k`-ideal of `L` inside `A` whose
-`E`-span contains `I_E`, and forces `A = ⊤`. -/
+`E`-span contains `I_E`, and forces `A = ⊤`. Wired directly into Corollary 4.6. -/
 theorem descending_ideal_chain_captures_simple_factor
     {k E L : Type*} [Field k] [Field E] [Algebra k E]
     [LieRing L] [LieAlgebra k L] [Module.Finite k L]

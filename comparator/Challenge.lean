@@ -3,6 +3,9 @@ module
 
 public import GeometricHodgeZP.Defs.DefectAndOptima
 public import GeometricHodgeZP.Defs.LieAlgebraCore
+public import GeometricHodgeZP.Defs.HodgeProjection
+public import GeometricHodgeZP.Defs.HorizontalODE
+public import GeometricHodgeZP.Defs.PathGeometric
 public import GeometricHodgeZP.Defs.GeometricInterfaces
 public import Mathlib.Algebra.Lie.BaseChange
 public import Mathlib.LinearAlgebra.Dimension.Finite
@@ -34,7 +37,7 @@ theorem main_defect_inclusion_and_degree_bound {S : SubvarSpace} (G : GeometricV
 
 theorem arithmetic_optima_finite_and_descent {S : SubvarSpace} {X : LocalClosedInput S}
     (A : ArithmeticInput S X) :
-    (S.eOptimaIn X).Finite ∧ ∀ Z, S.IsEOptimalIn X Z → A.DefinedOverQbar Z := by
+    (S.eOptimaIn X).Finite ∧ ∀ Z, S.IsEOptimalIn X Z → A.baseDescent.DefinedOverQbar Z := by
   sorry
 
 /-! ### Section 3: Uniformity Without an Arithmetic Base Field -/
@@ -88,7 +91,7 @@ theorem high_level_strict_hodge_locus_algebraic {S : SubvarSpace}
 theorem e_optima_countable_of_finite_lifts (S : SubvarSpace) (X : LocalClosedInput S)
     {ι : Type*} [Countable ι] (fam : ι → Finset S.Subvar)
     (hlift : ∀ Z, S.IsEOptimalIn X Z →
-      ∃ i : ι, ∃ W ∈ fam i, W ∈ X.relClosed ∧ S.le Z W ∧ S.d W = S.d Z) :
+      ∃ i : ι, ∃ W ∈ fam i, W ∈ X.relClosed ∧ S.le Z W ∧ S.d W ≤ S.d Z) :
     (S.eOptimaIn X).Countable := by
   sorry
 
@@ -96,6 +99,31 @@ theorem countable_orbit_forces_algebraic {G α : Type*} [Group G] (act : G → �
     (P : Set α) (hP : P.Countable) (hact : ∀ g x, x ∈ P → act g x ∈ P)
     {x : α} (hx : x ∈ P) :
     (Set.range (fun g : G => act g x)).Countable := by
+  sorry
+
+theorem path_geometric_of_smooth_proj_cohomology (D : SmoothProjCohomologyData) :
+    D.IsPathGeomLevel := by
+  sorry
+
+theorem residue_lift_sample_vecs_of_gap
+    {R K κ mJ mΩ mP n : Type*} [CommRing R] [IsDomain R] [Field K] [Field κ]
+    [Fintype mJ] [DecidableEq mJ] [Fintype mΩ] [DecidableEq mΩ]
+    [Fintype mP] [DecidableEq mP] [Fintype n] [DecidableEq n]
+    (ι : R →+* K) (hι : Function.Injective ι) (π : R →+* κ)
+    (J : Matrix mJ n R) (Ω_mat : Matrix mΩ n R) (P0_mat : Matrix mP n R)
+    (hgapA : ∀ (k : ℕ) (r : Fin k → mJ ⊕ mΩ) (c : Fin k → n),
+      ((stackRows J Ω_mat).submatrix r c).det ≠ 0 →
+        π ((stackRows J Ω_mat).submatrix r c).det ≠ 0)
+    (hgapB : ∀ (k : ℕ) (r : Fin k → (mJ ⊕ mΩ) ⊕ mP) (c : Fin k → n),
+      ((stackRows (stackRows J Ω_mat) P0_mat).submatrix r c).det ≠ 0 →
+        π ((stackRows (stackRows J Ω_mat) P0_mat).submatrix r c).det ≠ 0)
+    (s : ℕ) (vbar : Fin s → (n → κ))
+    (hvJ : ∀ i, (J.map π).mulVec (vbar i) = 0)
+    (hvΩ : ∀ i, (Ω_mat.map π).mulVec (vbar i) = 0)
+    (hind : LinearIndependent κ (fun i => (P0_mat.map π).mulVec (vbar i))) :
+    ∃ v : Fin s → LinearMap.ker (J.map ι).mulVecLin,
+      (∀ i, (Ω_mat.map ι).mulVec (v i).1 = 0) ∧
+      LinearIndependent K (fun i => (P0_mat.map ι).mulVec (v i).1) := by
   sorry
 
 theorem stacked_kernel_projection_rank_ge
@@ -117,6 +145,23 @@ theorem stacked_kernel_projection_rank_ge
 theorem rank_comparison_forces_e_le (dZ dimZ dY dimY rPi : ℕ)
     (h1 : dY + dimZ ≤ rPi) (h2 : rPi ≤ dimY + dZ) :
     (dY : ℤ) - (dimY : ℤ) ≤ (dZ : ℤ) - (dimZ : ℤ) := by
+  sorry
+
+theorem projection_increment_of_strict_hodge_proj {dA dB dπA dπB : ℕ}
+    (H : HodgeStrictProjData dA dB dπA dπB) :
+    dπA ≤ dA ∧ dπB ≤ dB ∧ dA ≤ dB ∧
+      (dA : ℤ) - (dπA : ℤ) ≤ (dB : ℤ) - (dπB : ℤ) := by
+  sorry
+
+theorem graph_hodge_subquotient_drop_mono {dHZ dHW dVZ dVW : ℕ}
+    (H : HodgeGraphSubquotientData dHZ dHW dVZ dVW) :
+    Module.finrank ℂ
+      (graphSubspace H.ρ ⧸ ((H.F0_H.prod H.F0_V).comap (graphSubspace H.ρ).subtype)) = dHW ∧
+    Module.finrank ℂ
+      (graphSubspaceOn H.ρ H.g_H_Z ⧸
+        ((H.F0_H.prod H.F0_V).comap (graphSubspaceOn H.ρ H.g_H_Z).subtype)) = dHZ ∧
+    dVZ ≤ dHZ ∧ dVW ≤ dHW ∧
+      (dHZ : ℤ) - (dVZ : ℤ) ≤ (dHW : ℤ) - (dVW : ℤ) := by
   sorry
 
 theorem incidence_telescoping_contradiction (t : ℕ)
@@ -164,9 +209,32 @@ theorem bku_numerical_atypical_iff_delta_lt (dS rS dZ rZ : ℕ) :
       (dZ : ℤ) - (rZ : ℤ) < (dS : ℤ) - (rS : ℤ) := by
   sorry
 
+theorem hyperplane_cut_to_curve_germ {α : Type*} (le : α → α → Prop) (dim : α → ℕ)
+    (inter : α → α → α)
+    (hle_refl : ∀ A, le A A)
+    (hle_trans : ∀ {A B C}, le A B → le B C → le A C)
+    (hinter_eq : ∀ {A B}, le A B → inter A B = A)
+    (hcut : ∀ {C E}, 2 ≤ dim C → dim (inter C E) < dim C →
+      ∃ C', le C' C ∧ dim C' = dim C - 1 ∧ dim (inter C' E) < dim C')
+    {C E : α} (hdim : 1 ≤ dim C) (hdrop : dim (inter C E) < dim C) :
+    ∃ Γ : α, le Γ C ∧ dim Γ = 1 ∧ dim (inter Γ E) = 0 ∧ ¬ le Γ E := by
+  sorry
+
+theorem horizontal_arc_stays_in_subdomain (A : HorizontalArcChartData) :
+    ∀ t ∈ Set.Icc 0 A.T, A.v t = 0 := by
+  sorry
+
 theorem hodge_grading_drop_forces_high_eq (s : Finset ℤ) (Δ : ℤ → ℕ)
     (hneg1 : (-1 : ℤ) ∈ s) (hsum : s.sum Δ ≤ Δ (-1)) :
     ∀ i ∈ s, i ≠ -1 → Δ i = 0 := by
+  sorry
+
+theorem hodge_piece_split_of_definite
+    {L_R : Type*} [LieRing L_R] [LieAlgebra ℝ L_R] [Module.Finite ℝ L_R]
+    (D : RealGradedHodgeLieData L_R)
+    (hdef : ∀ x ∈ D.piece 1, x ≠ 0 → D.B x (complexConj x) ≠ 0) :
+    D.piece 1 ≤ D.Kpiece 1 ⊔ D.Lpiece 1 ∧
+    D.piece (-1) ≤ D.Kpiece (-1) ⊔ D.Lpiece (-1) := by
   sorry
 
 theorem graded_simple_lie_generated_by_high_degrees

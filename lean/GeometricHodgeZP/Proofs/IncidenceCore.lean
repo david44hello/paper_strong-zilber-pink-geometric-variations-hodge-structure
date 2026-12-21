@@ -2,6 +2,7 @@
 module
 
 public import GeometricHodgeZP.Defs.GeometricInterfaces
+import GeometricHodgeZP.Proofs.HodgeProjection
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Set.Finite.Basic
@@ -13,7 +14,7 @@ namespace GeometricHodgeZP
 
 open scoped BigOperators
 
-/-- **Section 3.1 telescoping core of Lemma 3.1 (with v1.41 monotonicity `dP 0 ≤ dT 0`)**:
+/-- **Section 3.1 telescoping core of Lemma 3.1 (with monotonicity `dP 0 ≤ dT 0`)**:
 summing `t + 1` strict increment gains over a parameter space of dimension at most `t`
 forces `e(P_{t+1}) < e(T)`. -/
 theorem incidence_telescoping_contradiction_proof (t : ℕ)
@@ -141,10 +142,10 @@ private lemma finite_eOptimaIn_of_sigmaEIn_le (R : SubvarSpace) (X : LocalClosed
   omega
 
 /-- **Lemma 3.1 (One section for a whole fiber, general empty/reducible inputs)**:
-For a quasi-projective parameter variety `B` of dimension `t` with constant variation
-(allowing positive flag-orbit dimension via `d(P_0) ≤ d(T_0)`), a relatively closed family
-`Y ⊂ B × S`, a possibly empty or reducible fiber `Y_b`, and `m = t + 1`, one has
-`Σ(Y_b) ≤ Σ(R_m)` for every complex point `b`. -/
+Uses finite-list-scoped jointly very general point choice (`finite_list_joint_sample`),
+proves `d({b_i} × Z_i) = d(P_{i+1})` by monotonicity, and derives the double projection
+increment inequality `Δ_i(T) - Δ_i(P) ≥ d({b_i} × W) - d({b_i} × Z_i) ≥ d(W) - d(Z_i)`
+directly from `projection_increment_of_strict_hodge_proj_proof`. -/
 theorem common_section_fiber_bound_proof {S : SubvarSpace} {t : ℕ}
     {R : Fin (t + 2) → SubvarSpace}
     {R_last_input : LocalClosedInput (R (Fin.last (t + 1)))}
@@ -167,6 +168,8 @@ theorem common_section_fiber_bound_proof {S : SubvarSpace} {t : ℕ}
     refine iSup₂_le fun G hG => ?_
     suffices hdeg : G.sum S.deg ≤ O_R.sum R_last.deg by
       exact le_trans (Nat.cast_le.mpr hdeg) hO_sum_le
+    -- Obtain the finite-list-scoped jointly very general point selector for `G`.
+    obtain ⟨stepPt, hsample⟩ := F.finite_list_joint_sample G (fun Z hZ => (hG Z hZ).1)
     -- Claim: there exists one `(i, z)` such that every `Z ∈ G` occurs in `F.fiberComps i T z`
     -- for some `T ∈ O_R`.
     have hcommon : ∃ (i : Fin (t + 1)) (z : F.Pt i.castSucc),
@@ -181,20 +184,21 @@ theorem common_section_fiber_bound_proof {S : SubvarSpace} {t : ℕ}
           (fun j ih hj =>
             have hj' : j < t + 1 := Nat.lt_of_succ_lt_succ hj
             let z := ih (Nat.lt_trans hj' (Nat.lt_succ_self (t + 1)))
-            F.stepPt ⟨j, hj'⟩ z (miss ⟨j, hj'⟩ z))
+            stepPt ⟨j, hj'⟩ z (miss ⟨j, hj'⟩ z))
           k
       let pts : ∀ j : Fin (t + 2), F.Pt j := fun j => buildPt j.1 j.2
       let seq : Fin (t + 1) → S.Subvar := fun i => miss i (pts i.castSucc)
       have hpts0 : pts 0 = F.initPt := rfl
-      have hpts_succ : ∀ i : Fin (t + 1), pts i.succ = F.stepPt i (pts i.castSucc) (seq i) := by
+      have hpts_succ : ∀ i : Fin (t + 1), pts i.succ = stepPt i (pts i.castSucc) (seq i) := by
         intro ⟨j, hj⟩
         rfl
-      have hseq_opt : ∀ i : Fin (t + 1), S.IsEOptimalIn F.Yb (seq i) := fun i =>
-        hG (seq i) (hmiss_mem i (pts i.castSucc))
+      have hseq_G : ∀ i : Fin (t + 1), seq i ∈ G := fun i => hmiss_mem i (pts i.castSucc)
+      have hseq_opt : ∀ i : Fin (t + 1), S.IsEOptimalIn F.Yb (seq i) := fun i => hG (seq i) (hseq_G i)
       have hseq_rc : ∀ i : Fin (t + 1), seq i ∈ F.Yb.relClosed := fun i => (hseq_opt i).1
       have hseq_miss : ∀ (i : Fin (t + 1)) (T : R_last.Subvar), T ∈ O_R →
           seq i ∉ F.fiberComps i T (pts i.castSucc) := fun i T hT =>
         hmiss_not i (pts i.castSucc) T hT
+      obtain ⟨hpt_slice, hpt_d⟩ := hsample seq pts hseq_G hpts0 hpts_succ
       -- Enlarge `P_{t+1}` inside `R_last_input` to an `e`-optimal `T ∈ O_R`.
       let P_last := F.prodSubvar seq (Fin.last (t + 1))
       have hP_rc : P_last ∈ R_last_input.relClosed :=
@@ -210,15 +214,22 @@ theorem common_section_fiber_bound_proof {S : SubvarSpace} {t : ℕ}
       have h_dimT0 : dimT 0 ≤ t := F.dim_R0_le (F.projIter 0 T)
       have h_dimP0 : dimP 0 = 0 := F.prod_dim_zero seq hseq_rc
       have h_d0_mono : dP 0 ≤ dT 0 :=
-        (R 0).d_mono (F.proj_zero_mono seq T hseq_rc hPleT)
+        (R 0).d_mono (F.proj_mono seq T hseq_rc hPleT 0)
       have h_step : ∀ i : Fin (t + 1),
           ((dT i.succ : ℤ) - (dT i.castSucc : ℤ)) -
             ((dP i.succ : ℤ) - (dP i.castSucc : ℤ)) ≥
             1 + ((dimT i.succ : ℤ) - (dimT i.castSucc : ℤ)) -
               ((dimP i.succ : ℤ) - (dimP i.castSucc : ℤ)) := by
         intro i
-        obtain ⟨W, hW_comp, hW_rc, hseq_le_W, hdim_fiber, hinc⟩ :=
-          F.fiber_component_step seq T pts hseq_opt hpts0 hpts_succ hTopt.1 hPleT i
+        have hslice_le_P : (R i.succ).le (F.slice i (pts i.castSucc) (seq i))
+            (F.prodSubvar seq i.succ) := (hpt_slice i).2
+        have hP_le_T : (R i.succ).le (F.prodSubvar seq i.succ) (F.projIter i.succ T) :=
+          F.proj_mono seq T hseq_rc hPleT i.succ
+        have hslice_le_T : (R i.succ).le (F.slice i (pts i.castSucc) (seq i))
+            (F.projIter i.succ T) := (R i.succ).le_trans hslice_le_P hP_le_T
+        -- Step A: Fiber component `W` of `T_{i+1}(b_i)` containing `seq i` (fiber dim bound).
+        obtain ⟨W, hW_comp, hW_rc, hseq_le_W, hsliceW_le_T, hdim_fiber⟩ :=
+          F.fiber_component_of_slice i (pts i.castSucc) (seq i) T (hseq_rc i) hTopt.1 hslice_le_T
         have hseq_ne_W : seq i ≠ W := by
           intro heq
           apply hseq_miss i T hT_mem
@@ -226,14 +237,32 @@ theorem common_section_fiber_bound_proof {S : SubvarSpace} {t : ℕ}
         have hopt_lt : S.eDefect (seq i) < S.eDefect W :=
           (hseq_opt i).2 W hW_rc hseq_le_W hseq_ne_W
         simp only [SubvarSpace.eDefect] at hopt_lt
+        -- Step B: Prove `d({b_i} × seq i) = d(P_{i+1})` by monotonicity from `d({b_{i+1}}) = d(P_{i+1})`.
+        have hd_slice_eq : (R i.succ).d (F.slice i (pts i.castSucc) (seq i)) = dP i.succ := by
+          apply le_antisymm
+          · exact (R i.succ).d_mono hslice_le_P
+          · dsimp only [dP]
+            rw [← hpt_d i.succ]
+            exact (R i.succ).d_mono (hpt_slice i).1
+        -- Step C: First application of Equation (1) (prefix projection `R_{i+1} → R_i`).
+        obtain ⟨hPref⟩ := F.prefix_proj_hodge i (pts i.castSucc) W T hsliceW_le_T
+        have hinc1 := (projection_increment_of_strict_hodge_proj_proof hPref).2.2.2
+        rw [hpt_d i.castSucc] at hinc1
+        -- Step D: Second application of Equation (1) (last-coordinate projection `R_{i+1} → S`).
+        obtain ⟨hLast⟩ := F.last_proj_hodge i (pts i.castSucc) (seq i) W hseq_le_W
+        have hinc2 := (projection_increment_of_strict_hodge_proj_proof hLast).2.2.2
+        rw [hd_slice_eq] at hinc2
+        -- Combine double projection increment + optimality + fiber dimension bound.
         have hdimP_eq : dimP i.succ = dimP i.castSucc + S.dim (seq i) :=
           F.prod_dim_succ seq hseq_rc i
         have hdimT_z : (dimT i.succ : ℤ) ≤ (dimT i.castSucc : ℤ) + (S.dim W : ℤ) := by
           exact_mod_cast hdim_fiber
         have hdimP_z : (dimP i.succ : ℤ) = (dimP i.castSucc : ℤ) + (S.dim (seq i) : ℤ) := by
           exact_mod_cast hdimP_eq
-        change ((dT i.succ : ℤ) - (dT i.castSucc : ℤ)) -
-            ((dP i.succ : ℤ) - (dP i.castSucc : ℤ)) ≥ (S.d W : ℤ) - (S.d (seq i) : ℤ) at hinc
+        change ((R i.succ).d (F.slice i (pts i.castSucc) W) : ℤ) - (dP i.castSucc : ℤ) ≤
+          (dT i.succ : ℤ) - (dT i.castSucc : ℤ) at hinc1
+        change (dP i.succ : ℤ) - (S.d (seq i) : ℤ) ≤
+          ((R i.succ).d (F.slice i (pts i.castSucc) W) : ℤ) - (S.d W : ℤ) at hinc2
         linarith
       have hcontra := incidence_telescoping_contradiction_proof t dT dimT dP dimP
         h_dimT0 h_dimP0 h_d0_mono h_step

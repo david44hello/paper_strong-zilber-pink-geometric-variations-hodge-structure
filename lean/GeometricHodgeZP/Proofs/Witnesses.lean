@@ -40,12 +40,42 @@ def pointSubvarSpace : SubvarSpace where
   deg_pos _ := Nat.one_pos
   mtGroup_eq_imp_d_eq _ := rfl
 
-/-- Concrete inhabited witness for `ArithmeticInput`. -/
-def pointArithmeticInput : ArithmeticInput pointSubvarSpace pointSubvarSpace.ambientInput where
+/-- Concrete inhabited witness for `HodgeStrictProjData 0 0 0 0`. -/
+def zeroHodgeStrictProj : HodgeStrictProjData 0 0 0 0 where
+  G_B := PUnit
+  F0_B := ⊥
+  g_A := ⊥
+  G_ret := PUnit
+  F0_ret := ⊥
+  p := 0
+  strict_B := by simp
+  strict_A := by simp
+  dB_eq := (Module.finrank_zero_of_subsingleton).symm
+  dA_eq := (Module.finrank_zero_of_subsingleton).symm
+  dπB_eq := (Module.finrank_zero_of_subsingleton).symm
+  dπA_eq := (Module.finrank_zero_of_subsingleton).symm
+
+/-- Concrete inhabited witness for `HodgeGraphSubquotientData 0 0 0 0`. -/
+def zeroHodgeGraphSubquotient : HodgeGraphSubquotientData 0 0 0 0 where
+  G_H := PUnit
+  F0_H := ⊥
+  g_H_Z := ⊥
+  G_V := PUnit
+  F0_V := ⊥
+  ρ := 0
+  strict_W := by simp
+  strict_Z := by simp
+  dHW_eq := (Module.finrank_zero_of_subsingleton).symm
+  dHZ_eq := (Module.finrank_zero_of_subsingleton).symm
+  dVW_eq := (Module.finrank_zero_of_subsingleton).symm
+  dVZ_eq := (Module.finrank_zero_of_subsingleton).symm
+
+/-- Concrete inhabited witness for `DescentInput`. -/
+def pointDescentInput : DescentInput pointSubvarSpace pointSubvarSpace.ambientInput where
   DefinedOverQbar _ := True
   CdkIndex := Unit
   cdkFamily _ := {()}
-  cdk_lift _ _ := ⟨(), (), Finset.mem_singleton_self (), trivial, trivial, rfl⟩
+  cdk_lift _ _ := ⟨(), (), Finset.mem_singleton_self (), trivial, trivial, le_rfl⟩
   Galois := Unit
   galGroup :=
     { mul := fun _ _ => ()
@@ -69,48 +99,82 @@ def pointArithmeticInput : ArithmeticInput pointSubvarSpace pointSubvarSpace.amb
   d_ge_dPt _ _ _ := le_rfl
   d_attained _ := ⟨(), trivial, rfl⟩
   definedOverQbar_of_countable_orbit _ _ := trivial
+
+/-- Concrete inhabited witness for `ArithmeticInput`. -/
+def pointArithmeticInput : ArithmeticInput pointSubvarSpace pointSubvarSpace.ambientInput where
+  baseDescent := pointDescentInput
   S_level := pointSubvarSpace
   X_level := pointSubvarSpace.ambientInput
-  DefinedOverQbarLevel _ := True
-  level_descent_of_base _ _ _ := trivial
+  levelDescent := pointDescentInput
   push _ := ()
   lift_exists _ _ := ⟨(), trivial, rfl, rfl, rfl⟩
   push_relClosed _ := trivial
   push_mono _ _ _ := trivial
   push_dim _ := rfl
   push_d _ := rfl
+  cohomData :=
+    { Summand := Empty
+      degK := Empty.elim
+      relDim := Empty.elim
+      embedDim := Empty.elim
+      relDim_le_embedDim := fun i => i.elim
+      AffineFamily := Unit
+      affineRelDim _ := 0
+      InjPullbackFromSummand := Empty.elim
+      InjPullbackAffine _ _ _ := True
+      injPullback_comp {i} := i.elim
+      affine_replacement := fun i => i.elim
+      hamm_le_hyperplane_cut _ _ h := by omega
+      IsPathGeomSummand := Empty.elim
+      pathGeom_of_deg_gt_two_dim := fun i => i.elim
+      pathGeom_of_inj_into_relDim_eq := fun i => i.elim
+      IsPathGeomLevel := True
+      pathGeomLevel_of_all_summands _ := trivial }
   S_int := pointSubvarSpace
   X_int := pointSubvarSpace.ambientInput
+  EligibleInternal _ := True
   IsLow _ := True
   B_low _ := True
   H_low _ := True
   unbounded_optimizer_of_infinite hInf _ :=
     (hInf ((Set.finite_singleton ()).subset (fun x _ => by cases x; rfl))).elim
-  gap_lift_exists _ _ :=
+  openai_sampling_and_gap_lift _ _ _ _ :=
     ⟨{ Y_int := ()
        Y_int_rc := trivial
        Z_le_Y := trivial
        Y_int_low := trivial
-       k := ℝ
-       TqT := PUnit
+       R := ℚ
+       K := ℚ
+       ι := RingHom.id ℚ
+       ι_inj := Function.injective_id
+       κ := ℚ
+       π := RingHom.id ℚ
+       mJ := Empty
+       mΩ := Empty
+       mP := Empty
+       n := Empty
+       J := Matrix.of Empty.elim
+       Ω_mat := Matrix.of Empty.elim
+       P0_mat := Matrix.of Empty.elim
+       gap_JΩ := fun _ _ _ h => h
+       gap_JΩP0 := fun _ _ _ h => h
+       vbar := fun i => Fin.elim0 i
+       vbar_ker_J := fun i => Fin.elim0 i
+       vbar_ker_Ω := fun i => Fin.elim0 i
+       vbar_P0_indep := by
+         change LinearIndependent ℚ (fun i : Fin 0 => _)
+         exact linearIndependent_empty_type
        V := PUnit
        W := PUnit
-       U := PUnit
-       B_conn := PUnit
        dπ_q := 0
        diff := 0
-       Ω_q := 0
        baseProj := 0
-       ker_Ω_le := by simp
-       sampleVecs := fun i => Fin.elim0 i
-       sampleVecs_ker_Ω := fun i => Fin.elim0 i
-       sampleVecs_base_indep := by
-         change LinearIndependent ℝ (fun _ : Fin 0 => (PUnit.unit : PUnit))
-         exact linearIndependent_empty_type
+       baseProj_comp_dπ := fun _ => funext fun e => Empty.elim e
+       ker_Ω_le := fun _ _ => rfl
        diff_rank_eq_dY := by simp [pointSubvarSpace]
        dπ_rank_le := by simp [pointSubvarSpace] }⟩
-  low_implies_B_low _ _ := trivial
-  low_implies_H_low _ _ := trivial
+  low_implies_B_low _ _ _ := trivial
+  low_implies_H_low _ _ _ _ := trivial
 
 /-- Concrete inhabited witness for `IncidenceFamily`. -/
 def pointIncidenceFamily :
@@ -121,7 +185,8 @@ def pointIncidenceFamily :
   projIter_last _ := rfl
   Pt _ := Unit
   initPt := ()
-  stepPt _ _ _ := ()
+  ptSubvar _ _ := ()
+  slice _ _ _ := ()
   fiberComps _ _ _ := {()}
   segre_fiber_deg_bound _ _ _ := by
     change ({()} : Finset Unit).sum (fun _ => 1) ≤ 1
@@ -130,9 +195,13 @@ def pointIncidenceFamily :
   prod_relClosed_last _ _ := trivial
   prod_dim_zero _ _ := rfl
   prod_dim_succ _ _ _ := rfl
-  proj_zero_mono _ _ _ _ := trivial
-  fiber_component_step _ _ _ _ _ _ _ _ _ :=
-    ⟨(), Finset.mem_singleton_self (), trivial, trivial, le_rfl, by simp [pointSubvarSpace]⟩
+  proj_mono _ _ _ _ _ := trivial
+  finite_list_joint_sample _ _ :=
+    ⟨fun _ _ _ => (), fun _ _ _ _ _ => ⟨fun _ => ⟨trivial, trivial⟩, fun _ => rfl⟩⟩
+  fiber_component_of_slice _ _ _ _ _ _ _ :=
+    ⟨(), Finset.mem_singleton_self (), trivial, trivial, trivial, le_rfl⟩
+  prefix_proj_hodge _ _ _ _ _ := ⟨zeroHodgeStrictProj⟩
+  last_proj_hodge _ _ _ _ _ := ⟨zeroHodgeStrictProj⟩
 
 /-- Concrete inhabited witness for `OpenRestrictionData`. -/
 def pointOpenRestriction :
@@ -163,7 +232,7 @@ def pointUniformSystem : UniformGeometricSystem pointSubvarSpace where
   toH_relClosed := Iff.rfl
   toH_dim _ := rfl
   toH_deg _ := rfl
-  subquotient_drop_mono _ := le_rfl
+  subquotient_hodge_graph _ := ⟨zeroHodgeGraphSubquotient⟩
   S_arith := pointSubvarSpace
   spread _ := ()
   spread_inj _ _ _ := rfl
@@ -191,18 +260,56 @@ def emptyClosedSubset : ClosedAlgSubset pointSubvarSpace where
 /-- Concrete inhabited witness for `PeriodQuotientSystem`. -/
 def pointPeriodSystem : PeriodQuotientSystem pointSubvarSpace where
   uniformBound := pointUniformSystem
-  period_fiber_dichotomy _ _ _ _ _ _ := Or.inr le_rfl
+  mtLe _ _ := True
+  mtLe_antisymm _ _ := rfl
+  mtLe_mono _ := trivial
+  Pt := Unit
+  memPt _ _ := True
+  memPt_mono _ _ := trivial
+  dPt _ := 0
+  d_ge_dPt _ _ _ := le_rfl
+  ImgSubvar := Unit
+  imgLe _ _ := True
+  imgDim _ := 0
+  imgDim_mono _ := le_rfl
+  pClosure _ := ()
+  pClosure_mono _ := trivial
+  r_eq_imgDim _ := rfl
+  ImgPt := Unit
+  pPt _ := ()
+  dPt_eq_of_pPt_eq _ := rfl
+  pullbackComps _ Z _ := {Z}
+  pullbackComps_spec _ Z _ hZ _ _ W hW := by
+    rw [Finset.mem_singleton.mp hW]
+    exact ⟨hZ, trivial, trivial⟩
+  pullbackComps_covers_Z _ Z _ _ _ _ := ⟨Z, Finset.mem_singleton_self Z, trivial⟩
+  chevalley_hodge_generic_over_Z _ _ _ _ _ _ _ _ _ _ := ⟨(), (), trivial, trivial, rfl, rfl⟩
+  FiberGerm := Unit
+  fiberGermOf _ _ := ()
+  fiberGermDim _ := 0
+  general_pt_fiber_germ_eq _ _ _ _ _ _ _ _ := ⟨(), trivial, rfl, rfl⟩
+  fiber_dim_thm _ _ _ := le_rfl
   LocalGerm _ := Unit
   germOf _ _ := ()
   germLe _ _ := True
   germDim _ := 0
+  IsIrredGerm _ := True
+  germInter _ _ := ()
+  germLe_refl _ := trivial
   germLe_trans _ _ := trivial
   germDim_mono _ := le_rfl
   germDim_of _ _ _ := rfl
+  germInter_le_left _ _ := trivial
+  germInter_le_right _ _ := trivial
+  germInter_eq_left_of_le _ := rfl
+  exists_irred_comp_not_le hnot := (hnot trivial).elim
+  proper_subgerm_dim_lt _ hnot := (hnot trivial).elim
+  general_hyperplane_cut h2 _ := by omega
   CutOutByEqs _ _ _ := True
   analytic_dim_thm _ := Nat.zero_le _
   preimageDomainGerm _ := ()
-  special_preimage_germ_le _ := trivial
+  irred_zero_dim_le_preimage _ _ := trivial
+  cdk_preimage_comp_le_subvar _ _ _ _ := ⟨(), trivial, trivial, trivial, trivial⟩
   domain_defining_system _ _ _ _ _ := ⟨(), (), rfl, trivial, trivial⟩
   singPreimage := emptyClosedSubset
   singPreimage_proper h := h.elim
@@ -210,23 +317,42 @@ def pointPeriodSystem : PeriodQuotientSystem pointSubvarSpace where
   h_mono _ := le_rfl
   horizZeroGerm _ := ()
   horiz_cut_out _ := trivial
-  HorizArc _ := Empty
-  escapesDomain a := a.elim
-  escaping_arc_of_not_le _ hnot := (hnot trivial).elim
-  horizontal_ode_uniqueness _ a := a.elim
+  CurveArc _ := Empty
+  curveEscapesPreimage a := a.elim
+  normalize_curve_germ _ _ _ hnot := (hnot trivial).elim
+  curveChart _ a := a.elim
+  curveEscapes_imp_chart_ne_zero _ a := a.elim
   negDegrees := {-1}
   negOne_mem := Finset.mem_singleton_self (-1)
   gradeDrop _ _ := 0
   gradeDrop_negOne _ _ := rfl
   gradeDrop_sum _ _ := by simp [pointSubvarSpace]
   RatSimpleFactor := Empty
+  RatLie q := q.elim
+  ratLieRing q := q.elim
+  ratLieAlg q := q.elim
+  ratLieFin q := q.elim
+  ratLieSimple q := q.elim
+  gZInterRat _ q := q.elim
   RealSimpleFactor q := q.elim
+  RealLie q := q.elim
+  realLieRing q := q.elim
+  realLieAlg q := q.elim
+  realLieFin q := q.elim
+  realLieSimple q := q.elim
+  realIdeal q := q.elim
+  realIdeal_ne_bot q := q.elim
+  realEmbed q := q.elim
+  realIdeal_le_range q := q.elim
   realLevel q := q.elim
-  realFactorContained _ q := q.elim
-  ratFactorContained _ q := q.elim
-  real_factor_contained_of_high_eq _ q := q.elim
-  rat_factor_contained_of_real _ q := q.elim
-  monodromy_orbit_forces_ambient _ _ _ := rfl
+  realHodgeData q := q.elim
+  realHodge_pol_definite q := q.elim
+  gZInterRealC _ q := q.elim
+  gZInterRealC_conj _ q := q.elim
+  gZInterRealC_real_mem _ q := q.elim
+  realHodge_negDeg_mem q := q.elim
+  gZInterRealC_piece_of_drop_zero _ q := q.elim
+  monodromy_orbit_in_preimage _ _ _ := trivial
 
 /-- Concrete inhabited witness for `GeometricVHSSystem`. -/
 def pointGeometricVHS : GeometricVHSSystem pointSubvarSpace where
