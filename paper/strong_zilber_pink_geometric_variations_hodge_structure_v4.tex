@@ -3,6 +3,9 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,enumitem}
 \usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic,xurl}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
 
 \hypersetup{
@@ -34,29 +37,36 @@
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25438045}{First version: December 20, 2026}.\footnotemark[1]\quad This version: December 21, 2026.
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25438045}{December 20, 2026, 04:22 UTC}\footnotemark[1]\;\textperiodcentered\;\href{https://mathpreprints.org/DKGRX.RVZLT}{mathpreprints.org/DKGRX.RVZLT}
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
 We prove the strong Zilber--Pink conjecture of Baldi, Klingler and
-Ullmo for the cohomology of smooth projective families over smooth
-complex quasi-projective bases. The atypical Hodge locus is a finite
-union of atypical special subvarieties, including the cases of zero
-period dimension and singular period image. For variations of level
-at least three the entire strict Hodge locus is algebraic. In a fixed
-geometric variation we bound the sum of the degrees of subvarieties
-optimal for the Hodge defect in terms of the degree of the input,
-independently of its field of definition. We use finite-precision
-comparison for geometric periods and absolute Hodge tensors. A
-uniform incidence argument on powers of the base and a comparison
-of two defects carry the bound to arbitrary complex families, with
-no generic finiteness hypothesis on the period map. These results are verified in Lean.\footnotemark[2]\textsuperscript{,}\footnotemark[3]
+Ullmo for the cohomology of smooth projective families, working
+componentwise on smooth complex quasi-projective bases. For each fixed
+admissible period quotient, the atypical Hodge locus is a finite union
+of atypical special subvarieties, including the cases of zero period
+dimension and singular period image. For geometric variations of BKU
+level at least three, the entire strict Hodge locus is algebraic. In a
+fixed geometric variation we bound the sum of the degrees of
+subvarieties optimal for the Hodge defect for every irreducible
+locally closed input in terms of its degree, independently of its
+field of definition. We use finite-precision comparison for geometric
+periods and absolute Hodge tensors. A uniform incidence argument on
+powers of the base and a comparison of two defects carry the bound to
+arbitrary complex families, with no generic finiteness hypothesis on
+the period map.\footnotemark[2]
 \end{abstract}
-\footnotetext[1]{Public chronology (UTC; \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/main/timestamps}{timestamp proofs}):\begin{itemize}[leftmargin=1.0em,topsep=0pt,itemsep=0pt,parsep=0pt]\raggedright\item \textbf{2026-12-20, 04:22 UTC} --- v1: Zenodo \href{https://doi.org/10.5281/zenodo.25438045}{doi:10.5281/zenodo.25438045} (latest \href{https://doi.org/10.5281/zenodo.25438044}{doi:10.5281/zenodo.25438044}) $\cdot$ \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v1}{GitHub v1}\item \textbf{2026-12-20, 11:48 UTC} --- v2: Zenodo \href{https://doi.org/10.5281/zenodo.25448980}{doi:10.5281/zenodo.25448980} (initial Lean~4 formalization) $\cdot$ \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v2}{GitHub v2}\item \textbf{2026-12-21, 06:08 UTC} --- v3 (Zenodo draft reserved; expanded Lean~4 formalization, mathematics unchanged): Zenodo \href{https://doi.org/10.5281/zenodo.25473763}{doi:10.5281/zenodo.25473763} $\cdot$ \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v3}{GitHub v3}\end{itemize}}
-\footnotetext[2]{These results are verified in Lean 4 given the stated hypotheses described next, checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v3/lean} --- Details: 20 of 32 checked statements are proved unconditionally (17 supporting results in their stated abstract settings and three separate checks of the numerical criterion, the monodromy swap and model consistency), and 12 (Theorem~1.1 in three parts, Propositions~2.1, 3.2 and~4.3, Lemmas~3.1, 4.1, 4.2 and~4.5, Theorem~4.4 and Corollary~4.6) are proved from explicit geometric, Hodge-theoretic and analytic hypotheses passed as theorem inputs rather than custom Lean axioms. These inputs include transport of Hodge tensors, finite-precision comparison, sampling and rank estimates, strictness of projections, fiber and germ properties, and monodromy orbit containment.}
-\footnotetext[3]{Polished version of paper forthcoming.}
-\setcounter{footnote}{3}
+\footnotetext[1]{Public chronology (UTC; \href{https://mathpreprints.org/DKGRX.RVZLT}{mathpreprints.org/DKGRX.RVZLT} and \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-20, 04:22 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25438045}{doi:10.5281/zenodo.25438045} (latest \href{https://doi.org/10.5281/zenodo.25438044}{25438044}) \textperiodcentered{} \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v1}{GitHub v1}
+\item \textbf{2026-12-20, 11:48 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25448980}{doi:10.5281/zenodo.25448980} \textperiodcentered{} \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v2}{GitHub v2}
+\item \textbf{2026-12-21, 06:25 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25473763}{doi:10.5281/zenodo.25473763} \textperiodcentered{} \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v3}{GitHub v3} \textperiodcentered{} \href{https://hexagonmath.org/2612.05291}{Hexagon 2612.05291}
+\item \textbf{2026-12-22, 21:33 UTC} --- v4: \href{https://doi.org/10.5281/zenodo.25544512}{doi:10.5281/zenodo.25544512} \textperiodcentered{} \href{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v4}{GitHub v4}
+\end{itemize}}
+{\renewcommand{\footnotesize}{\scriptsize}\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v4/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). Of 32 checked statements, 20 are supporting deductions proved under their stated abstract hypotheses (17 used directly inside the 12 paper deductions, plus three separate checks of the numerical criterion, the monodromy swap, and interface consistency), and 12 (Theorem~1.1 in three parts, Propositions~2.1, 3.2 and~4.3, Lemmas~3.1, 4.1, 4.2 and~4.5, Theorem~4.4 and Corollary~4.6) are conditional deductions proved from explicit mathematical interfaces in \texttt{GeometricHodgeZP/Defs/} passed as theorem inputs rather than custom Lean axioms. These interfaces assume the specific consequences needed by the formal proofs from cited results, standard facts, and parts of this paper's own arguments across Sections~2--4 (including Hodge-locus lifting, Galois invariance and Chow-orbit descent, three-realization Hamm--L\^{e} cut and path-geometricity steps, Northcott--ultrapower, sampling, gap-minor, and rank-bound packages, jointly very general slicing, filtered-projection and graph models, spread-fiber and universal-family covers, local period-image, fiber-germ, and defining-equation comparisons, horizontal frame/chart constructions, graded-piece drop transfer, monodromy orbit containment, and finite-\'{e}tale cover descent; not formalized in Lean). General geometric variations and their satisfaction of these interfaces are not formalized in Lean.}}
+\setcounter{footnote}{2}
 
 \section{Introduction}
 Suppose a family of smooth projective varieties acquires extra
