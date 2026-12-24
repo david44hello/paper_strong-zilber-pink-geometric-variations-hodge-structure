@@ -1,32 +1,29 @@
 # The Strong Zilber-Pink Conjecture Proven for Geometric Variations of Hodge Structure
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** v4  
+**Version:** `v5` (2026-12-24)  
 **Permanent record:** https://mathpreprints.org/DKGRX.RVZLT  
-**Preprint (Zenodo, v4):** https://doi.org/10.5281/zenodo.25544512  
-**Zenodo Concept DOI:** https://doi.org/10.5281/zenodo.25438044  
+**Preprint (Zenodo, v5):** https://doi.org/10.5281/zenodo.25607377  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25438044  
 **Hexagon Math:** https://hexagonmath.org/2612.05291
 
 ## Abstract
 
-We prove the strong Zilber-Pink conjecture of Baldi, Klingler and Ullmo for the cohomology of smooth projective families, working componentwise on smooth complex quasi-projective bases. For each fixed admissible period quotient, the atypical Hodge locus is a finite union of atypical special subvarieties, including the cases of zero period dimension and singular period image. For geometric variations of BKU level at least three, the entire strict Hodge locus is algebraic. In a fixed geometric variation we bound the sum of the degrees of subvarieties optimal for the Hodge defect for every irreducible locally closed input in terms of its degree, independently of its field of definition. We use finite-precision comparison for geometric periods and absolute Hodge tensors. A uniform incidence argument on powers of the base and a comparison of two defects carry the bound to arbitrary complex families, with no generic finiteness hypothesis on the period map.
+We prove the strong Zilber–Pink conjecture of Baldi, Klingler, and Ullmo for every polarizable pure integral variation of Hodge structure arising as a rational subquotient of tensor constructions on the cohomology of smooth projective families over smooth complex quasi-projective bases. Whereas earlier work handled the factorwise positive-period-dimensional locus, we show that for each fixed admissible period quotient the full atypical Hodge locus is a finite union of maximal atypical special subvarieties, including both zero-period-dimensional loci and subvarieties mapped into the singular locus of the period image. When the variation has level at least three, we prove that the entire strict Hodge locus is algebraic, without assuming simplicity of the adjoint generic Mumford–Tate group. For a fixed embedded base and variation, we also bound the sum of the degrees of subvarieties optimal for the Hodge defect inside any irreducible locally closed complex subvariety purely in terms of its degree, with no field-of-definition or generic-finiteness hypothesis.
 
-## Lean 4 Verification
+## Contents
 
-Lean 4 source: https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/v4/lean (checked with lake comparator using nanoda 0.4.32). Of 32 checked statements, 20 are supporting deductions proved under their stated abstract hypotheses (17 used directly inside the 12 paper deductions, plus three separate checks of the numerical criterion, the monodromy swap, and interface consistency), and 12 (Theorem 1.1 in three parts, Propositions 2.1, 3.2 and 4.3, Lemmas 3.1, 4.1, 4.2 and 4.5, Theorem 4.4 and Corollary 4.6) are conditional deductions proved from explicit mathematical interfaces in GeometricHodgeZP/Defs/ passed as theorem inputs rather than custom Lean axioms. These interfaces assume the specific consequences needed by the formal proofs from cited results, standard facts, and parts of this paper's own arguments across Sections 2-4 (not formalized in Lean). General geometric variations and their satisfaction of these interfaces are not formalized in Lean.
+- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v5.pdf`: the paper (v5, 17 pages).
+- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v5.tex`: its LaTeX source.
+- `lean/` and `comparator/`: the Lean 4 formalization.
+- `SHA256SUMS`: checksums of the files.
 
-## Repository Contents
-
-- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v4.pdf` — Frozen `v4` manuscript PDF.
-- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v4.tex` — Public LaTeX source for `v4`.
-- `lean/` — Lean 4 formalization (`GeometricHodgeZP`, 32 compared statements, `0` custom axioms).
-- `SHA256SUMS` — SHA-256 checksums for repository files.
+Earlier versions remain available at their tags.
 
 ## License
 
-- Manuscript (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- Lean 4 formalization and repository documentation (`lean/`): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [LICENSE](LICENSE).
-
+- The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. Apache License, Version 2.0.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
