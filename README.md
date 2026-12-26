@@ -1,9 +1,9 @@
 # The Strong Zilber-Pink Conjecture Proven for Geometric Variations of Hodge Structure
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v5` (2026-12-24)  
+**Version:** `v6` (2026-12-26)  
 **Permanent record:** https://mathpreprints.org/DKGRX.RVZLT  
-**Preprint (Zenodo, v5):** https://doi.org/10.5281/zenodo.25607377  
+**Preprint (Zenodo, v6):** https://doi.org/10.5281/zenodo.25670441  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25438044  
 **Hexagon Math:** https://hexagonmath.org/2612.05291
 
@@ -11,10 +11,14 @@
 
 We prove the strong Zilber–Pink conjecture of Baldi, Klingler, and Ullmo for every polarizable pure integral variation of Hodge structure arising as a rational subquotient of tensor constructions on the cohomology of smooth projective families over smooth complex quasi-projective bases. Whereas earlier work handled the factorwise positive-period-dimensional locus, we show that for each fixed admissible period quotient the full atypical Hodge locus is a finite union of maximal atypical special subvarieties, including both zero-period-dimensional loci and subvarieties mapped into the singular locus of the period image. When the variation has level at least three, we prove that the entire strict Hodge locus is algebraic, without assuming simplicity of the adjoint generic Mumford–Tate group. For a fixed embedded base and variation, we also bound the sum of the degrees of subvarieties optimal for the Hodge defect inside any irreducible locally closed complex subvariety purely in terms of its degree, with no field-of-definition or generic-finiteness hypothesis.
 
+## Lean 4 Verification
+
+Lean 4 source: https://github.com/david44hello/paper_strong-zilber-pink-geometric-variations-hodge-structure/tree/main/lean
+
 ## Contents
 
-- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v5.pdf`: the paper (v5, 17 pages).
-- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v5.tex`: its LaTeX source.
+- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v6.pdf`: the paper (v6, 17 pages).
+- `paper/strong_zilber_pink_geometric_variations_hodge_structure_v6.tex`: its LaTeX source.
 - `lean/` and `comparator/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
 
