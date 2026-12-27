@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-26 23:30:23 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: 95d5049ad461fc5df8a7e09b13f5e406f7e6b832ef7c461781a01a7bb5a411db
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-26 23:30:22 UTC (signed by DigiCert, serial 0xAAF66D1E1F7B485E71B283FC12F40E7B; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-26 23:30 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981756 at 2026-12-26 23:49:34 UTC (block hash 0000000000000000000080474a8188aae6d039b2916ac49230f5081909eeb891; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 95d5049ad461fc5df8a7e09b13f5e406f7e6b832ef7c461781a01a7bb5a411db) at 2026-12-26 23:30:22 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): strong_zilber_pink_geometric_variations_hodge_structure_v6.pdf.tsr certifies strong_zilber_pink_geometric_variations_hodge_structure_v6.pdf (SHA-256 54df2d0b107b21a811969adab4a9860a8e792f53a8f31802115c2cdd41c1ed48) at 2026-12-26 23:30:22 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 95d5049ad461fc5df8a7e09b13f5e406f7e6b832ef7c461781a01a7bb5a411db) — Pending Bitcoin confirmation — submitted 2026-12-26 23:30 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): strong_zilber_pink_geometric_variations_hodge_structure_v6.pdf.ots certifies strong_zilber_pink_geometric_variations_hodge_structure_v6.pdf (SHA-256 54df2d0b107b21a811969adab4a9860a8e792f53a8f31802115c2cdd41c1ed48) — Pending Bitcoin confirmation — submitted 2026-12-26 23:30 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 95d5049ad461fc5df8a7e09b13f5e406f7e6b832ef7c461781a01a7bb5a411db) — Confirmed in Bitcoin block #981756 at 2026-12-26 23:49:34 UTC (block 0000000000000000000080474a8188aae6d039b2916ac49230f5081909eeb891).
+- OpenTimestamps (.ots): strong_zilber_pink_geometric_variations_hodge_structure_v6.pdf.ots certifies strong_zilber_pink_geometric_variations_hodge_structure_v6.pdf (SHA-256 54df2d0b107b21a811969adab4a9860a8e792f53a8f31802115c2cdd41c1ed48) — Confirmed in Bitcoin block #981756 at 2026-12-26 23:49:34 UTC (block 0000000000000000000080474a8188aae6d039b2916ac49230f5081909eeb891).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
